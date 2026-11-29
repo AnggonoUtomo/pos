@@ -33,6 +33,50 @@ Checklist dicentang sesudah hasil diperiksa, bukan saat pekerjaan dimulai.
 
 ## Hasil Paket EXE, 30 November 2026
 
+### Eksekusi Penerimaan Lanjutan
+
+User meminta menjalankan gate yang pending dan mengonfirmasi clone disiapkan
+setelah RAM cukup. Instruksi terakhir: sederhana, **tanpa signing dan tanpa
+mengubah aplikasi**. Tidak ada lagi permintaan credential atau pengadaan signer.
+Status berikut adalah hasil pemeriksaan aktual, bukan install yang disimulasikan.
+
+- [x] Periksa hash kandidat existing: cocok dengan SHA256 rilis di bawah.
+- [x] Periksa Authenticode: **NotSigned**; belum ada publisher/timestamp yang
+  dapat disahkan. Hasil ini bukan klaim bahwa proses signing sudah dijalankan.
+- [x] Periksa host: Windows 10 Enterprise build 19045, RAM total sekitar 7,88 GB;
+  RAM kosong terukur sekitar 2,59 GB lalu 2,97 GB dan terakhir 3,24 GB,
+  proses agent non-admin.
+- [x] Periksa VirtualBox: WS-RTR2-01 terdaftar sebagai Windows 11, poweroff,
+  alokasi 5.230 MB; tidak ada VM berjalan atau clone QA terdaftar.
+  Label guest bukan bukti baseline bersih atau versi MySQL di dalamnya.
+- [x] Periksa isolasi: VM asal masih memakai host-only dan mapping share global
+  RTR2. Tidak ada NIC/share/global setting yang diubah atau guest diboot.
+- [x] Periksa signer lokal: CurrentUser/My dan LocalMachine/My terbaca, tidak
+  ditemukan certificate Code Signing dengan private key. SignTool tidak ditemukan
+  pada PATH/lokasi Windows SDK standar. Ini tidak menilai token/cloud/PFX eksternal.
+- [x] Periksa tidak ada service PosStandaloneWeb/PosStandaloneScheduler terpasang
+  pada host. Installer, service, trust, firewall, database dan cache toko tidak diubah.
+- [ ] RAM mencukupi, lalu buat clone terisolasi baru sesuai konfirmasi user.
+  - Acceptance: minimal guest 4 GB, host masih memiliki headroom; fingerprint
+    asal tetap, tidak reuse disk parsial dan tidak boot sebelum isolasi terbukti.
+  - Verification: RAM/status/konfigurasi dan bukti clone; **BLOCKED_RESOURCE** saat cek ini.
+- [ ] Sahkan baseline Windows bersih dan prasyarat MySQL 8.4 di guest.
+  - Verification: pemeriksaan dalam guest, bukan metadata VirtualBox; **NOT_RUN**.
+- [ ] Jalankan install, lifecycle/restore dan LAN sesuai PLAN penerimaan.
+  - Verification: guest/klien terpisah, bukti exit/fingerprint/HTTP/UI;
+    **NOT_RUN**, bergantung pada lingkungan uji, bukan FAIL fungsi aplikasi.
+- [x] Tetapkan **UNSIGNED_BY_USER_DECISION**: signing dikeluarkan dari scope,
+  bukan dianggap signature PASS. EXE/hash, aplikasi dan CA HTTPS tidak diubah;
+  tidak mematikan SmartScreen/antivirus atau membuat sertifikat pengganti.
+- [ ] Sahkan hasil Windows/lifecycle/LAN berdasarkan eksekusi nyata.
+
+Hasil readiness disimpan terpisah di `verification/acceptance-readiness-*.json`.
+Laporan aktual: `storage/app/private/windows-installer/verification/acceptance-readiness-20261130T012048-bfe1e3c1.json`.
+Gate PHP/native/HTTPS yang source-nya sama tidak diulang. Belum ada alasan
+mengubah INSTALL_VERIFIED=false, CLEAN_WINDOWS_PENDING atau LAN pending.
+
+### Artefak Build
+
 Artefak privat: `storage/app/private/windows-installer/builds/i-ab32339b4f1d/`.
 Hanya EXE pada `output/` dan checksum yang menjadi kandidat distribusi; jangan
 membagikan staging, recovery, cache builder atau direktori private lainnya.
@@ -58,7 +102,8 @@ membagikan staging, recovery, cache builder atau direktori private lainnya.
 | Browser/DevTools | SKIPPED, tidak ada perubahan halaman React/web. HTTP fixture bukan QA WebView2/WinForms interaktif; native UI/print tetap pending lingkungan penerimaan |
 | Migration/status toko | SKIPPED, tidak ada migration/schema bisnis baru atau aktivasi pada DB toko |
 | Windows bersih/MySQL 8.4/SCM/reboot/LAN/repair/restore | PENDING lingkungan; tidak ditutup oleh compile atau smoke loopback |
-| Code signing dan hak distribusi final | PENDING sebelum rilis klien; binary kandidat tidak ditandatangani |
+| Code signing | UNSIGNED_BY_USER_DECISION, bukan blocker penerimaan atau signature PASS |
+| Hak distribusi vendor final | Review rilis klien tetap terpisah; keputusan unsigned tidak menghapus ketentuan vendor |
 
 Perbaikan selama gate: MPM Windows sudah compiled-in sehingga tidak dimuat
 sebagai DLL module; lock host diselaraskan setelah single-file dinonaktifkan;
@@ -94,7 +139,7 @@ Save point source dibuat setelah gate; binary tetap privat dan tidak masuk Git.
 - [x] Source baseline dan file LSP user dicatat; Old-docs tidak disentuh.
 - [x] Acceptance, increment, QA dan rollback ditulis.
 - [x] PLAN/komponen/allowlist/ADR/pengecualian OS diterima user.
-- [ ] Gate lisensi distribusi, dukungan OS, signing dan lingkungan QA dituntaskan.
+- [ ] Gate lisensi distribusi, dukungan OS dan lingkungan QA dituntaskan; signing tidak diwajibkan user.
 
 ## Revisi MySQL Manual Dan Pemulihan QA Windows
 

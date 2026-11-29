@@ -3,10 +3,14 @@
 ## Status
 
 Accepted untuk rancangan deployment dan mulai Increment 1, 22 November 2026.
-Izin redistribusi vendor/dukungan OS/signing tetap menjadi gate rilis terpisah.
+Izin redistribusi vendor/dukungan OS tetap menjadi gate rilis terpisah.
 Tidak memberi izin instalasi OS sekarang. User memilih aplikasi tertutup.
 Revisi diterima 23 November 2026: MySQL dipasang manual oleh admin klien,
 tidak dibundel; pengajuan Oracle dihentikan sebelum dikirim.
+Revisi diterima 30 November 2026: user memilih installer tanpa code signing,
+tanpa perubahan aplikasi. Unknown publisher/SmartScreen dapat muncul; tidak
+mematikan proteksi Windows atau mengganti CA HTTPS. Signing bukan blocker rilis;
+checksum dan validasi signature vendor resmi tetap wajib.
 
 ## Tanggal
 
@@ -67,7 +71,9 @@ identifier, permission dan invariant stok/FIFO/payment/pricing tidak diganti.
 ## Konsekuensi Dan Verifikasi
 
 Paket lebih terpadu tetapi lebih besar dan memerlukan patch runtime, supply
-chain, lisensi, signing, ACL dan QA Windows tersendiri. Satu paket bukan tanpa
+chain, lisensi, ACL dan QA Windows tersendiri. Installer unsigned sesuai
+keputusan pemilik; bukan bukti autentisitas publisher dari tanda tangan digital.
+Satu paket bukan tanpa
 UAC, input akun, atau trust sertifikat tablet. Dukungan Windows 10 dinilai per
 edisi, bukan dijanjikan universal. Lisensi dan Windows disposable adalah gate,
 build/mock saja bukan bukti siap produksi/hardware.

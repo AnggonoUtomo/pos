@@ -68,6 +68,8 @@ hanya karena installer berhasil.
   Laragon atau data developer; tidak diklaim tanpa prasyarat eksternal.
 - [ ] Setup race/retry/failure tidak membuat takeover atau menghilangkan data.
 - [ ] Background, reboot, TLS/LAN, backup/restore dan uninstall terbukti.
-- [ ] Dukungan OS, lisensi bundling dan code-signing ditetapkan sebelum distribusi.
+- [ ] Dukungan OS dan lisensi bundling ditetapkan sebelum distribusi.
+- [x] User menetapkan installer tanpa code signing pada 30 November 2026;
+  aplikasi/HTTPS tidak berubah dan proteksi Windows tidak dimatikan.
 
 Detail pilihan teknis, allowlist dan gate terdapat di [PLAN](plan.md).

@@ -37,6 +37,7 @@ kepada perangkat LAN. Private key tidak boleh dibagikan. Tidak ada bypass TLS.
 
 Build privat dapat dipakai untuk penerimaan terkontrol. Compiler/hash PASS bukan
 bukti Windows bersih, perangkat printer/scanner, LAN atau operasional toko sudah
-lulus. Paket tanpa code signing dapat memunculkan SmartScreen; jangan mematikan
+lulus. User memilih paket tanpa code signing pada 30 November 2026, tanpa
+perubahan aplikasi atau CA HTTPS. Paket dapat memunculkan SmartScreen; jangan mematikan
 proteksi Windows. Review ketentuan distribusi/publisher dan penerimaan Windows
 tetap dilakukan sebelum membagikan kepada klien sebagai rilis produksi.

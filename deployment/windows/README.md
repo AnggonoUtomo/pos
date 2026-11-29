@@ -57,7 +57,8 @@ Builder paket memakai PowerShell 7 (`pwsh`, build-only), bukan runner aplikasi.
 Hasil ada di `storage/app/private/windows-installer/builds/i-*/output/`:
 satu `POS-Setup-*-win-x64.exe` dan checksum SHA256. Report di parent menyatakan
 `buildVerified`, `installVerified`, source aplikasi dan hash source tooling.
-Jangan membagikan seluruh staging. EXE kandidat belum code-signed; proteksi
+Jangan membagikan seluruh staging. EXE tanpa code signing sesuai keputusan user
+30 November 2026; proteksi
 Windows tidak boleh dimatikan untuk menyembunyikan warning publisher.
 
 Runtime vendor dikunci di manifest; hash/signature salah berarti berhenti.
@@ -145,13 +146,14 @@ root privat; credential maintenance tidak dipersistenkan.
 Helper setup self-contained dapat mengekstrak library native ke cache sementara
 .NET. Mode pemeriksaan tidak memasang runtime global atau service. Host service
 multi-file tidak bergantung pada ekstraksi ke profil virtual account. Artefak
-belum code-signed.
+tanpa code signing sesuai keputusan user.
 
 ## Batas Keamanan Dan Handoff
 
 Manifest hash membuktikan integritas terhadap manifest, bukan autentisitas
-publisher. Penandatanganan rilis dan distribusi manifest tepercaya tetap gate
-paket akhir. Preflight bukan pengganti pemeriksaan ulang sebelum mutasi pada
+publisher. User memilih tanpa signing; status ini tidak menghapus validasi
+signature vendor, checksum maupun risiko Unknown publisher/SmartScreen.
+Distribusi manifest tepercaya tetap diperlukan. Preflight bukan pengganti pemeriksaan ulang sebelum mutasi pada
 installer lengkap. Disk minimum/opsi/path final masih perlu pengukuran paket
 vendor; alat awal tidak meluluskan kebutuhan disk instalasi penuh.
 

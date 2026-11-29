@@ -14,6 +14,47 @@ Database engine tetap MySQL. Rilis penuh tetap menunggu implementasi, pin dan
 lisensi komponen yang benar-benar dibundel serta QA Windows; bukan otomatis
 siap setelah MySQL dikeluarkan. Payload/preflight internal dinilai terpisah.
 
+## Pelaksanaan Penerimaan, 30 November 2026
+
+User meminta eksekusi Windows bersih dan lifecycle/LAN. Instruksi terakhir user
+mengeluarkan signing dari scope: gunakan installer unsigned, tanpa mengubah
+aplikasi. Fokus pekerjaan ini penerimaan paket existing, bukan updater ringan,
+upgrade schema, fitur bisnis baru atau pemasangan standalone pada PC toko.
+
+1. Periksa hash/status Authenticode installer, host/RAM, registrasi/status VM,
+   konfigurasi NIC/share dan kesiapan certificate/tool signing secara read-only.
+   Simpan hasil baru pada `storage/app/private/windows-installer/verification/`.
+   Gunakan kembali gate source/artifact yang tidak berubah.
+2. User mengonfirmasi clone disiapkan **setelah RAM cukup**. Sebelum melanjutkan,
+   sediakan minimal sekitar 4,5 GB RAM host kosong untuk clone 4 GB dan overhead;
+   angka ini guard operasional, bukan bukti performa. Windows 11 sendiri
+   mensyaratkan minimal [RAM 4 GB](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements).
+   Jangan menutup VS Code/aplikasi atau layanan toko, mem-boot VM asal, menurunkan
+   guest ke bawah minimum atau melanjutkan clone parsial lama secara paksa.
+3. Saat prasyarat siap, buat clone baru dengan path unik; fingerprint asal,
+   matikan NIC/share pada clone sebelum boot dan buktikan baseline guest bersih.
+   Mapping share global existing tidak boleh dibiarkan terpapar. Izin lama OFF
+   sementara harus disertai restore persis setelah QA, VM lain tetap mati;
+   tidak mengubahnya selama clone belum akan diboot.
+4. Admin menyediakan MySQL 8.4/client/dump dan schema/akun khusus di guest.
+   Jalankan satu rangkaian install offline -> owner/login -> WebView2 non-admin
+   -> close/reboot/startup/Scheduler -> backup -> repair/update schema sama
+   -> recovery/restore disposable -> uninstall/retensi data. Catat fingerprint
+   akun, key, media dan transaksi sebelum/sesudah, serta exit code/screenshot.
+5. Uji LAN dari klien terpisah ke origin canonical: trust hanya CA publik,
+   login/media/cookie, private URL dan batas firewall/DB. Loopback atau guest
+   tanpa klien terpisah tidak menutup LAN_VERIFIED; perangkat fisik tetap terpisah.
+6. Signing tidak dikerjakan atas instruksi user. Tidak meminta credential,
+   memasang signing tool, membeli sertifikat, membuat self-signed atau mengubah
+   trust Windows untuk menyamarkan status unsigned. Unknown publisher/SmartScreen
+   dapat muncul; proteksi Windows tidak dimatikan. Hash/checksum tetap wajib.
+   Validasi signature vendor resmi tetap berlaku. CA HTTPS POS tidak berubah.
+
+Keluaran: checklist hasil aktual beserta bukti privat. Jangan membangun ulang
+aplikasi atau memberi status INSTALL/LAN PASS bila guest belum siap. Status signing
+adalah UNSIGNED_BY_USER_DECISION, bukan signature valid atau blocker menunggu signer.
+Tidak mengklaim QA source otomatis sebagai pengganti penerimaan Windows.
+
 ## Usulan Komponen
 
 | Komponen | Kandidat | Batas |
@@ -476,7 +517,7 @@ migration, perubahan UI/route bisnis atau aktivasi produksi.
 | 2 | DB baru -> owner -> login -> backup | first-owner race/retry/authorization, bootstrap/path, backup/restore disposable |
 | 3 | Desktop -> LAN/HTTPS -> service/scheduler pilihan | native UI aktual, close/reboot/failure, negative TLS/URL, backup terjadwal nyata |
 | 4 | Update/repair/uninstall aman | failure injection, fingerprint akun/key/media/ledger, restore, schema rollback gate |
-| 5 | Paket calon rilis pada Windows bersih | satu regresi lengkap, offline install, checksum/signing dan handoff |
+| 5 | Paket calon rilis pada Windows bersih | satu regresi lengkap, offline install, checksum dan handoff; unsigned sesuai keputusan user |
 
 Command rencana (belum dijalankan), pada staging/VM/DB disposable saja:
 

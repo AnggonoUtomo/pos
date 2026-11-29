@@ -19,7 +19,8 @@ mysql atau mysqldump, mengelola service MySQL, atau memasang Laragon.
 3. Admin menyediakan `mysql` dan `mysqldump` dari instalasi manual, dengan versi
    yang sesuai. Keduanya diperlukan untuk backup dan verifikasi pemulihan.
 4. Periksa checksum EXE terhadap file `.sha256`, lalu jalankan installer.
-   Jangan mematikan SmartScreen/antivirus; paket kandidat belum code-signed.
+   Jangan mematikan SmartScreen/antivirus; paket memang tanpa code signing
+   sesuai keputusan pemilik. Windows dapat menampilkan Unknown publisher.
    Pilih lokasi aplikasi baru, pemasangan Visual C++ dan WebView2 bila perlu.
    Runtime yang sesuai atau lebih baru tidak dipasang ulang/downgrade.
 5. Wizard mengisi path runtime otomatis. Isi database, dua akun khusus, lokasi

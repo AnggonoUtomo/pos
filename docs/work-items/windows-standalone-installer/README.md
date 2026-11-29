@@ -25,6 +25,12 @@ aman diimplementasikan. Build EXE dan bukti terbaru dicatat pada checklist.
 **BUILD_VERIFIED tidak berarti INSTALL_VERIFIED**; Windows bersih/MySQL 8.4,
 SCM/reboot/LAN/perangkat fisik tetap membutuhkan lingkungan penerimaan.
 
+Eksekusi penerimaan diminta user pada 30 November 2026. Pemeriksaan kesiapan
+aktual menemukan RAM host belum cukup untuk clone dan kandidat masih NotSigned.
+User memilih clone setelah RAM cukup, lalu menetapkan installer **tanpa signing**
+dan tanpa perubahan aplikasi. Tidak mem-boot VM asal/clone atau memasang
+POS pada host. Status dan bukti mengikuti [checklist](tasks.md#eksekusi-penerimaan-lanjutan).
+
 ## Owner Dan Lokasi
 
 - Lintas deployment, Platform/Identity, dan Platform/OperationalSettings.
@@ -103,7 +109,7 @@ mengaktifkan physical print atau menutup pending UAT lama.
 | 2 | Partial | Inti runtime/CLI/backup teruji; source wizard/check MySQL/provisioning tersedia, penerimaan native + MySQL 8.4 dan recovery media/key pending |
 | 3 | Implemented, QA OS pending | WebView2, LAN/HTTPS, service dan scheduler opsional |
 | 4 | Implemented, QA lifecycle pending | Backup/update schema sama, repair/uninstall aman; belum diuji SCM/Windows bersih |
-| 5 | Build candidate | Paket EXE offline; penerimaan Windows bersih dan signing belum disahkan |
+| 5 | Build candidate | Paket EXE offline unsigned sesuai keputusan user; penerimaan Windows bersih belum disahkan |
 
 ## Handoff
 

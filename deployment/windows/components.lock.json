@@ -33,7 +33,7 @@
     { "id": "mysql", "family": "8.4 LTS x64", "status": "MANUAL_PREREQUISITE", "bundled": false, "source": "https://dev.mysql.com/downloads/mysql/", "requiredTools": ["mysql", "mysqldump"], "managedBy": "deployment-admin", "validationStatus": "SOURCE_IMPLEMENTED_MYSQL84_QA_PENDING" }
   ],
   "notes": [
-    "Pin komponen untuk kandidat installer privat; QA Windows bersih, code signing dan review hak distribusi final tetap gate rilis klien.",
+    "Pin komponen untuk kandidat installer privat; QA Windows bersih dan review hak distribusi final tetap gate rilis klien. Keputusan user 30 November 2026: installer unsigned, code signing tidak diwajibkan; validasi signature vendor tetap wajib.",
     "Tidak ada hash kosong/placeholder yang dianggap lolos verifikasi.",
     "Inno LICENSE mengizinkan commercial use dengan ketentuan; permintaan pembelian di situs bukan bukti kewajiban membeli. Belum ada pembelian.",
     "Revisi user 23 November 2026: MySQL/mysql/mysqldump dipasang manual admin, tidak diunduh atau dibundel. Pengajuan Oracle dihentikan sebelum dikirim.",
