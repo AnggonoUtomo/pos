@@ -378,6 +378,35 @@ module Hardware atau driver OS tanpa perluasan izin.
 
 ## Increment Dan QA
 
+### Lanjutan 29 November 2026: Wizard Database Baru
+
+Instruksi melanjutkan penyelesaian installer mengikuti scope yang diterima.
+Target saat ini tooling deployment, bukan perubahan aturan/module bisnis.
+Tambahkan helper `deployment/windows/scripts/setup-database.php`, test
+`tests/Unit/Deployment/StandaloneDatabaseSetupTest.php`, dan implementasikan
+`InstallationCoordinator.cs` yang sudah ada pada allowlist native. Wizard
+menggunakan helper ini melalui stdin JSON privat; tanpa shell/password argumen.
+Helper memeriksa MySQL 8.4, InnoDB, schema benar-benar kosong dan akun web/DDL
+terpisah dengan grant langsung terbatas pada schema. Role MySQL/global grant
+ditolak secara konservatif. `--check` hanya baca; `--initialize` memegang
+advisory lock lalu memeriksa ulang sebelum migrate biasa dan seed katalog
+permission/role produksi eksplisit. Tidak memakai DatabaseSeeder/AccessSeeder
+Identity yang membuat akun baku, migrate:fresh, demo atau lifecycle.
+
+Konfigurasi/data hanya boleh dibuat pada direktori eksternal baru yang dipilih
+admin. Akun maintenance tidak dipersistenkan. Error/log tidak menyalin exception
+SQL/credential. Interupsi/DDL gagal mempertahankan hasil parsial dan menolak
+inisialisasi ulang pada schema berisi objek, bukan menghapusnya otomatis.
+Setup owner tetap melalui command Identity existing. Paket ini belum menjadi
+izin menyalakan server/service/firewall/certificate atau menutup QA Windows.
+File pendukung exact: `tests/Feature/Console/StandaloneCatalogTest.php`,
+`deployment/windows/app-files.json`, `PayloadVerifier.cs`, `Program.cs`,
+`SetupWizard.cs`, csproj/test harness existing, README tooling/work item,
+tasks, status `components.lock.json` dan panduan installer. Helper deployment masuk payload melalui satu
+path exact, bukan membolehkan seluruh direktori deployment. Preview native
+`--preview-setup` hanya menggambar form kosong, tidak memeriksa/menyiapkan DB.
+
+
 ### Paket Lanjutan: Inti Setup Standalone Dan Pemilik Pertama
 
 Dilanjutkan atas instruksi user 23 November 2026. Kerjakan bagian Increment 2

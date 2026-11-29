@@ -17,8 +17,8 @@ mysql atau mysqldump, mengelola service MySQL, atau memasang Laragon.
    maintenance yang sesuai. Jangan menggunakan database toko/developer lama.
 3. Admin menyediakan `mysql` dan `mysqldump` dari instalasi manual, dengan versi
    yang sesuai. Keduanya diperlukan untuk backup dan verifikasi pemulihan.
-4. Installer nantinya memeriksa runtime, koneksi/hak database dan lokasi data.
-   Pemeriksaan koneksi ini belum tersedia pada preflight sekarang.
+4. Helper/wizard internal kini memeriksa koneksi/hak database dan lokasi data.
+   Ini belum menjadi installer runtime offline lengkap atau bukti Windows bersih.
 5. Proses setup menjalankan migration dan katalog permission/role produksi
    pada database baru, tanpa demo, akun default atau transaksi latihan.
 6. Pemilik mengisi nama, email, password awal dan konfirmasinya. Setelah sukses,
@@ -87,7 +87,7 @@ di riwayat terminal.
 Jika terminal tidak mendukung input tersembunyi, setup ditolak; password tidak
 dialihkan ke prompt yang terlihat.
 
-Wizard lokal nantinya dapat memakai `--stdin` untuk satu objek JSON profil
+Wizard lokal memakai `--stdin` untuk satu objek JSON profil
 melalui pipe privat. Batas input 8 KiB; field yang diterima hanya `name`,
 `email`, `password` dan `password_confirmation`. Jangan menaruh JSON berisi
 password pada command line, Git, screenshot, log, atau dokumen pelatihan.
@@ -102,6 +102,48 @@ bersama; kegagalan audit membatalkan perubahan.
 Jika setup terinterupsi setelah akun berhasil dibuat, coba login dengan akun
 yang tadi diisi. Mengulang command tidak mereset password. Bila tidak yakin
 statusnya, hubungi admin; jangan menghapus akun/audit atau melakukan seed ulang.
+
+## Wizard Internal Database Baru
+
+Tab **Database dan pemilik** pada build privat `Pos.Setup.exe` menyiapkan bagian
+database/akun, bukan memasang server/HTTPS/WebView2. Gunakan hanya payload yang
+dibangun dari source dan manifest terverifikasi, pada instalasi klien baru.
+Jangan mengisi path workspace/data toko ini.
+
+1. Admin MySQL menyiapkan database kosong pada MySQL **8.4**, default InnoDB.
+2. Siapkan dua akun **berbeda**, khusus localhost: akun web dengan SELECT,
+   INSERT, UPDATE, DELETE; akun migration dengan hak tersebut ditambah CREATE,
+   DROP, REFERENCES, INDEX, ALTER, hanya pada database baru yang dipilih.
+   Tidak menggunakan root, GRANT OPTION, role MySQL atau hak global.
+3. Bila nama schema mengandung `_`, admin harus memastikan grant bersifat
+   literal: escape underscore saat `partial_revokes=OFF`. Helper menolak grant
+   wildcard agar tidak membuka database lain. Jangan mengubah konfigurasi
+   global MySQL hanya untuk melewati pemeriksaan ini.
+4. Pilih folder payload, manifest, PHP runtime dan mysql.exe/mysqldump.exe
+   manual versi 8.4. Pilih **folder data baru yang belum ada**, origin HTTPS
+   toko dan identifier rilis. Mengisi origin belum membuat DNS/sertifikat/server.
+5. Isi kedua akun MySQL dan profil pemilik. Password disembunyikan, tidak
+   dimasukkan pada argumen proses atau dicatat pada output.
+6. Klik **Periksa database**: tidak membuat schema, akun atau konfigurasi.
+7. Klik **Inisialisasi database baru** dan konfirmasi. Folder data privat serta
+   APP_KEY dibuat baru. Hanya credential web dipersistenkan; akun maintenance
+   tidak disimpan. Migration biasa dan katalog permission/role produksi
+   dijalankan, lalu pemilik dibuat melalui command Identity existing.
+8. Status sukses pada tahap ini **hanya database dan pemilik**. Server,
+   HTTPS/LAN, service, WebView2 dan scheduler tetap tahap installer berikutnya.
+
+Jika gagal/interupsi, file `.setup-in-progress` dan database parsial
+dipertahankan. **Jangan hapus/bersihkan otomatis atau mengulang migration pada
+database toko.** Jika database sudah selesai tetapi pembuatan pemilik gagal,
+admin meninjau hasil lalu menggunakan command pemilik pada runtime/data root
+yang sama. Jika akun sudah ada, gunakan login, bukan reset setup. Marker
+`.setup-complete` hanya ditulis setelah proses pemilik berhasil.
+
+Hak direktori awal diberikan hanya kepada user setup, SYSTEM dan Administrator.
+Pemetaan hak akun service dan akses media publik belum disahkan; jangan membuka
+seluruh data root kepada kasir atau webserver. Backup manual memakai akun web
+tanpa hak DDL; restore disposable dilakukan admin terpisah, bukan memberi
+CREATE/DROP global pada akun web.
 
 ## Backup Dan Pemeriksaan Akhir
 

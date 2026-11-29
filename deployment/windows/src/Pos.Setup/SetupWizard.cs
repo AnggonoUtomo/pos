@@ -8,9 +8,9 @@ internal sealed class SetupWizard : Form
 {
     public SetupWizard()
     {
-        Text = "POS - Pemeriksaan awal (bukan installer produksi)";
-        ClientSize = new Size(760, 480);
-        MinimumSize = new Size(660, 400);
+        Text = "POS - Setup internal (belum installer produksi lengkap)";
+        ClientSize = new Size(920, 680);
+        MinimumSize = new Size(760, 560);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 10);
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), RowCount = 4, ColumnCount = 1 };
@@ -21,7 +21,7 @@ internal sealed class SetupWizard : Form
         layout.Controls.Add(new Label { AutoSize = true, Text = "Pemeriksaan kesiapan PC", Font = new Font(Font, FontStyle.Bold), Margin = new Padding(0, 0, 0, 14) });
         layout.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(680, 0), Text =
             "Alat internal ini hanya memeriksa port, folder dan nama service. Tidak memasang POS, mengubah data atau membuka jaringan.\n" +
-            "MySQL dan alat backup dipasang manual oleh admin, bukan bagian installer. Koneksi database belum diuji alat ini.\n" +
+            "MySQL dan alat backup dipasang manual oleh admin. Gunakan tab Database dan pemilik untuk pemeriksaan koneksi/setup baru.\n" +
             "Opsi server otomatis, LAN dan Scheduler belum diterapkan pada tahap ini.", Margin = new Padding(0, 0, 0, 16) });
         var output = new TextBox { ReadOnly = true, Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill,
             Text = "Klik Periksa untuk pemeriksaan read-only. Instalasi penuh nantinya memerlukan UAC administrator dan persetujuan lisensi." };
@@ -45,8 +45,123 @@ internal sealed class SetupWizard : Form
         actions.Controls.Add(close);
         actions.Controls.Add(check);
         layout.Controls.Add(actions);
-        Controls.Add(layout);
+        var tabs = new TabControl { Dock = DockStyle.Fill };
+        var preflight = new TabPage("Pemeriksaan PC");
+        preflight.Controls.Add(layout);
+        tabs.TabPages.Add(preflight);
+        tabs.TabPages.Add(DatabasePage());
+        Controls.Add(tabs);
         CancelButton = close;
+    }
+
+    private TabPage DatabasePage()
+    {
+        var page = new TabPage("Database dan pemilik");
+        var frame = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, Padding = new Padding(18) };
+        frame.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        frame.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        frame.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        var fields = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2, Padding = new Padding(0, 0, 16, 0) };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var controls = new Dictionary<string, TextBox>();
+        void Field(string name, string label, string value = "", bool secret = false, string? browse = null)
+        {
+            var row = fields.RowCount++;
+            fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fields.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 10, 8) }, 0, row);
+            var input = new TextBox { Text = value, UseSystemPasswordChar = secret, Dock = DockStyle.Fill, MaxLength = secret ? 256 : 1024 };
+            controls.Add(name, input);
+            if (browse is null) fields.Controls.Add(input, 1, row);
+            else
+            {
+                var group = new TableLayoutPanel { ColumnCount = 2, Dock = DockStyle.Fill, AutoSize = true, Margin = Padding.Empty };
+                group.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+                group.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 42));
+                var pick = new Button { Text = "...", Dock = DockStyle.Fill, AccessibleName = "Pilih " + label };
+                pick.Click += (_, _) =>
+                {
+                    if (browse == "folder")
+                    {
+                        using var dialog = new FolderBrowserDialog { Description = label, UseDescriptionForTitle = true };
+                        if (dialog.ShowDialog(this) == DialogResult.OK) input.Text = dialog.SelectedPath;
+                    }
+                    else
+                    {
+                        using var dialog = new OpenFileDialog { Title = label, Filter = browse == "json" ? "Manifest JSON|*.json" : "Executable|*.exe", CheckFileExists = true };
+                        if (dialog.ShowDialog(this) == DialogResult.OK) input.Text = dialog.FileName;
+                    }
+                };
+                group.Controls.Add(input, 0, 0);
+                group.Controls.Add(pick, 1, 0);
+                fields.Controls.Add(group, 1, row);
+            }
+        }
+        Field("app", "Folder payload terverifikasi", browse: "folder");
+        Field("manifest", "Manifest payload", browse: "json");
+        Field("php", "PHP runtime x64", browse: "exe");
+        Field("data", "Folder data baru (belum ada)", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "POS"));
+        Field("release", "Identifier rilis", "initial");
+        Field("origin", "Origin HTTPS toko", "https://pos-shop.test:8443");
+        Field("database", "Database MySQL kosong");
+        Field("port", "Port MySQL lokal", "3306");
+        Field("mysql", "mysql.exe manual", browse: "exe");
+        Field("dump", "mysqldump.exe manual", browse: "exe");
+        Field("maintenance", "Akun migration khusus");
+        Field("maintenancePassword", "Password migration", secret: true);
+        Field("web", "Akun web (DML saja)");
+        Field("webPassword", "Password web", secret: true);
+        Field("name", "Nama pemilik");
+        Field("email", "Email pemilik");
+        Field("password", "Password pemilik (12-72 byte)", secret: true);
+        Field("confirmation", "Konfirmasi password", secret: true);
+        scroll.Controls.Add(fields);
+        frame.Controls.Add(scroll);
+        var status = new Label { AutoSize = true, MaximumSize = new Size(820, 0), Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 12), Text =
+            "MySQL 8.4 dan dua akun harus sudah disiapkan admin. Periksa tidak mengubah data. Inisialisasi hanya database baru; server/LAN/service belum dipasang oleh alat ini." };
+        frame.Controls.Add(status);
+        var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
+        var initialize = new Button { Text = "Inisialisasi database baru", AutoSize = true };
+        var check = new Button { Text = "Periksa database", AutoSize = true };
+        var busy = false;
+        var completed = false;
+        FormClosing += (_, args) => { if (busy) args.Cancel = true; };
+        async Task Run(bool mutate)
+        {
+            if (busy || completed) return;
+            try
+            {
+                string Value(string key) => controls[key].Text;
+                if (!int.TryParse(Value("port"), out var port)) throw new InvalidDataException("Port harus berupa angka.");
+                var request = new SetupRequest { ApplicationPath = Value("app"), ManifestPath = Value("manifest"), PhpPath = Value("php"),
+                    DataPath = Value("data"), Release = Value("release"), Origin = Value("origin"), Database = Value("database"), Port = port,
+                    MysqlPath = Value("mysql"), MysqldumpPath = Value("dump"), MaintenanceUser = Value("maintenance"), MaintenancePassword = Value("maintenancePassword"),
+                    WebUser = Value("web"), WebPassword = Value("webPassword"), OwnerName = Value("name"), OwnerEmail = Value("email"),
+                    OwnerPassword = Value("password"), OwnerConfirmation = Value("confirmation") };
+                InstallationCoordinator.Validate(request);
+                if (mutate && MessageBox.Show(this, "Siapkan database kosong dan pemilik pertama? Hasil parsial tidak dihapus otomatis bila proses gagal. Tidak memasang service/server.",
+                    "Konfirmasi setup baru", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                busy = true;
+                scroll.Enabled = actions.Enabled = false;
+                status.Text = "Sedang memeriksa" + (mutate ? " dan menyiapkan database baru" : " database tanpa perubahan") + ". Tunggu sampai proses selesai; tidak ada jendela terminal berkala.";
+                await Task.Run(async () => { if (mutate) await InstallationCoordinator.InitializeAsync(request); else await InstallationCoordinator.CheckAsync(request); });
+                completed = mutate;
+                status.Text = mutate ? "Database dan pemilik berhasil disiapkan. Ini belum memasang server/HTTPS/LAN; simpan folder data untuk tahap runtime berikutnya." :
+                    "Pemeriksaan database lulus. Belum ada schema, akun atau file konfigurasi dibuat.";
+                if (mutate) foreach (var key in new[] { "maintenancePassword", "webPassword", "password", "confirmation" }) controls[key].Clear();
+            }
+            catch (InvalidDataException error) { status.Text = error.Message; }
+            catch (Exception) { status.Text = "Setup belum selesai. Periksa path, izin file dan prasyarat; jangan hapus data parsial. Detail sensitif tidak ditampilkan."; }
+            finally { busy = false; scroll.Enabled = actions.Enabled = !completed; }
+        }
+        check.Click += async (_, _) => await Run(false);
+        initialize.Click += async (_, _) => await Run(true);
+        actions.Controls.Add(initialize);
+        actions.Controls.Add(check);
+        frame.Controls.Add(actions);
+        page.Controls.Add(frame);
+        return page;
     }
 
     internal static List<string> CheckDefaults()

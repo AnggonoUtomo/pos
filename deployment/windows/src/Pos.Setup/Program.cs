@@ -9,6 +9,24 @@ internal static class Program
     {
         try
         {
+            if (args.Length == 2 && args[0] == "--preview-setup")
+            {
+                ApplicationConfiguration.Initialize();
+                using var form = new SetupWizard();
+                form.ShowInTaskbar = false;
+                form.Opacity = 0;
+                var tabs = form.Controls.OfType<TabControl>().Single();
+                tabs.SelectedIndex = 1;
+                form.Show();
+                Application.DoEvents();
+                using var preview = new Bitmap(form.Width, form.Height);
+                form.DrawToBitmap(preview, new Rectangle(Point.Empty, preview.Size));
+                form.Hide();
+                if (File.Exists(args[1])) throw new InvalidDataException("Preview harus memakai file baru.");
+                preview.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                Console.WriteLine("{\"status\":\"PASS\",\"kind\":\"static-wizard-preview\",\"initializationPerformed\":false}");
+                return 0;
+            }
             if (args.Length == 3 && args[0] == "--verify-payload")
             {
                 Console.WriteLine(JsonSerializer.Serialize(new { status = "PASS", files = PayloadVerifier.Verify(args[1], args[2]), kind = "application-only" }));

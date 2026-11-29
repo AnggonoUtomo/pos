@@ -25,7 +25,9 @@ public static class PayloadVerifier
             Regex.IsMatch(part, @"^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])($|\.)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
             throw new InvalidDataException("Path traversal atau nama Windows terlarang.");
         if (!(parts.Length == 1 && RootFiles.Contains(path, StringComparer.OrdinalIgnoreCase)) &&
-            !(parts.Length > 1 && Roots.Contains(parts[0], StringComparer.OrdinalIgnoreCase)))
+            !(parts.Length > 1 && Roots.Contains(parts[0], StringComparer.OrdinalIgnoreCase)) &&
+            path != "deployment/windows/scripts/setup-database.php" &&
+            !new[] { "deployment/__directory_check__", "deployment/windows/__directory_check__", "deployment/windows/scripts/__directory_check__" }.Contains(path))
             throw new InvalidDataException("File di luar allowlist aplikasi.");
         if (parts.Any(part => PrivateSegments.Contains(part, StringComparer.OrdinalIgnoreCase) ||
             part.StartsWith(".env", StringComparison.OrdinalIgnoreCase)) ||

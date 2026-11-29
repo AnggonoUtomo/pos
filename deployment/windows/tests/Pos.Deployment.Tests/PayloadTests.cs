@@ -11,13 +11,15 @@ internal static class PayloadTests
             "app//file", "app/file.", "app/file ", "app/CON.txt", "app/.env", "public/.env.backup",
             "storage/app/private/file", "backups/a.sql", "public/storage/photo.jpg", "public/hot",
             "bootstrap/cache/config.php", "app/private.key", "app/test.sql", "tests/a.php",
-            "Old-docs/a.md", "node_modules/a.js", "vendor/a/.git/config", "app/hardware-drivers/a.exe" })
+            "Old-docs/a.md", "node_modules/a.js", "vendor/a/.git/config", "app/hardware-drivers/a.exe",
+            "deployment/windows/scripts/other.php", "deployment/windows/src/Pos.Setup/Program.cs", "deployment/private.env" })
         {
             var captured = path;
             Check("reject path " + path, () => Reject(() => PayloadVerifier.ValidatePath(captured)));
         }
         foreach (var path in new[] { "artisan", "app/Modules/Inventory/Items/ServiceProvider.php",
-            "public/build/assets/app-test.js", "vendor/composer/installed.json", "public/.htaccess" })
+            "public/build/assets/app-test.js", "vendor/composer/installed.json", "public/.htaccess",
+            "deployment/windows/scripts/setup-database.php" })
         {
             var captured = path;
             Check("allow path " + path, () => PayloadVerifier.ValidatePath(captured));

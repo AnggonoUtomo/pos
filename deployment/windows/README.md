@@ -98,7 +98,23 @@ Port DB yang terpakai bukan konflik, karena MySQL dikelola admin. Preflight
 ini tidak menguji koneksi/hak database atau ketersediaan alat backup;
 output CLI menyatakan `databaseConnectionVerified=false`.
 Windows 11 x64 adalah kandidat; lifecycle edisi dan QA OS bersih tetap wajib.
-EXE tanpa argumen membuka tampilan pemeriksaan, tanpa tombol install semu.
+EXE tanpa argumen membuka pemeriksaan PC dan tab **Database dan pemilik**.
+Tab kedua kini dapat memeriksa MySQL 8.4/alat manual/dua akun dengan grant
+minimum serta menginisialisasi database kosong dari payload terverifikasi.
+Ini bukan pemasangan server/runtime atau installer produksi lengkap. Panduan:
+[setup admin](../../docs/user-guide/INSTALLER-WINDOWS.md#wizard-internal-database-baru).
+`--preflight-defaults` tetap hanya pemeriksaan PC, bukan koneksi DB yang belum
+diisi user. `--preview-setup <path-png-baru>` hanya menggambar form kosong untuk
+review tampilan, tanpa mutasi database/OS atau membuka jendela setup interaktif.
+
+Helper `scripts/setup-database.php` disertakan pada satu path exact dalam payload.
+`--check`/`--initialize` menerima JSON privat melalui stdin; jangan menjalankan
+dengan credential pada argumen atau JSON tersimpan di source. Inisialisasi
+mengunci schema dengan GET_LOCK, memeriksa kosong ulang, memakai migration
+existing dan daftar seed katalog eksplisit; tidak memakai DatabaseSeeder,
+IdentityAccessSeeder, demo/lifecycle atau migrate:fresh. Hasil parsial disimpan
+untuk admin, bukan dihapus otomatis. Password web dan APP_KEY berada di data
+root privat; credential maintenance tidak dipersistenkan.
 EXE self-contained dapat mengekstrak library native ke cache sementara .NET;
 tidak memasang runtime global atau service. Artefak belum code-signed.
 

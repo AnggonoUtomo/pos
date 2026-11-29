@@ -44,7 +44,8 @@ atau perubahan VM existing secara diam-diam.
 - [ ] Implementasikan validasi koneksi/DB kosong/hak akses/alat backup manual.
   - Acceptance: Increment 2, tanpa mutasi service/datadir/akun MySQL existing,
     tanpa password pada argumen/log atau database toko sebagai fixture.
-  - Verification: test dan MySQL disposable; belum tersedia pada preflight.
+  - Verification: policy helper dan wizard tersedia 29 November; check koneksi
+    nyata/initialize penuh MySQL 8.4 tetap pending lingkungan disposable.
 - [x] Periksa kesiapan lingkungan Windows secara read-only.
   - Acceptance: tidak install/start/stop hypervisor atau menyentuh VM pemilik.
   - Verification: CIM/registry/config metadata; VirtualBox 7.2.14 terpasang,
@@ -173,14 +174,16 @@ Dilanjutkan setelah interupsi pada 27 November 2026.
     tidak memasang/mengubah service/datadir MySQL; tanpa migrate:fresh,
     seed demo/lifecycle, reset key/password atau memakai DB toko existing.
   - Verification: daftar data awal dan fingerprint DB disposable.
-  - Hasil parsial: guard pristine dan lock owner teruji; wizard pemeriksaan
-    koneksi/versi/engine/hak minimum dan provisioning katalog belum diimplementasi.
+  - Hasil parsial: guard pristine/lock owner teruji. Source helper check versi,
+    engine/grant/schema kosong dan provisioning katalog tersedia 29 November;
+    jalur PDO/DDL penuh MySQL 8.4 belum diuji, tidak dianggap lulus instalasi.
 - [ ] Buat wizard lokal dan bootstrap owner CLI milik Identity.
   - Acceptance: password bukan argumen/log, hash/validation/audit atomic,
     satu super-system pertama, tanpa route setup/registrasi publik.
   - Verification: InitialOwnerTest (race, rerun, DB berisi akun/data,
     password invalid, audit/transaction gagal, interupsi setelah commit).
-  - Hasil parsial: CLI/action/port/adapter dan audit selesai; wizard native belum.
+  - Hasil parsial: CLI/action/port/adapter/audit dan source wizard native tersedia;
+    build/preview statis PASS, setup interaktif aktual MySQL 8.4 pending.
 - [ ] Uji login dan backup/restore pada instalasi baru.
   - Acceptance: tidak ada akun baku; mysql/mysqldump tersedia; user web tidak
     diberi global CREATE/DROP. Profil toko belum diisi tetap pending operator.
@@ -194,7 +197,49 @@ Dilanjutkan setelah interupsi pada 27 November 2026.
   - Save point inti setup selesai; acceptance Increment 2 penuh tetap terbuka
     sesuai item wizard/validasi/recovery yang masih pending di atas.
 
+### Checklist Lanjutan 29 November: Setup Database Dan Wizard
+
+- [x] Periksa source aktual, baseline commit dan batas OS/database yang disetujui.
+- [x] Umumkan target deployment dan catat exact file tambahan sebelum coding.
+- [x] RED/GREEN validasi input, grant minimum, schema kosong dan error privat.
+  - Verification: helper belum ada menghasilkan RED; GREEN 8 test/103 assertion
+    termasuk fixture katalog, pembuatan pemilik dan login HTTP terisolasi.
+- [x] Implementasikan helper check/initialize dengan lock dan katalog tanpa demo.
+  - Acceptance: kode tersedia; tidak menyamakan pure policy/SQLite dengan
+    eksekusi MySQL 8.4. Schema tidak kosong ditolak dan tidak ada cleanup DDL.
+- [x] Hubungkan wizard ke proses PHP tanpa shell/credential pada argumen.
+  - Verification: review ProcessStartInfo/ArgumentList, stdin privat, sanitasi
+    env, password masking, error generik, timeout dan marker hasil parsial.
+- [x] Uji harness native dan publish ulang executable; catat batas QA aktual.
+  - Verification: 51 kasus PASS; self-contained publish tanpa warning/error.
+    Preview pertama kosong, diperbaiki dengan layout/handle form transparan;
+    preview kedua berisi form dan scroll/tombol terlihat tanpa membuka UI kasir.
+    Ini render statis, bukan uji koneksi/init interaktif pada Windows bersih.
+- [x] Perbarui panduan dan review scope source/docs, bukan file LSP.
+- [ ] Uji jalur PDO/grant/DDL/lock helper serta wizard end-to-end pada MySQL 8.4.
+  - BLOCKED_ENVIRONMENT: 29 November user menyatakan lingkungan belum tersedia
+    dan meminta implementasi dilanjutkan dahulu. Tidak memasang runtime global
+    atau menjalankan helper --initialize pada PC/database toko.
+
+Hasil paket source 29 November:
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Regresi PHP satu kali | PASS: 1.050 test, 8.426 assertion, 1 skip opt-in MySQL |
+| Native harness | PASS: 51 kasus; tidak mengubah OS/database/registry |
+| Native publish | PASS: EXE self-contained; SHA256 `44ca9d672f5ce5c2946c6cf6ccd366b9a61049ba61393535c8b53b2411ad7c89` |
+| Preview native | PASS statis; tidak membuktikan UAT/Windows bersih/initialization |
+| Pint dan syntax helper | PASS |
+| Whitespace/tautan lokal | PASS: git diff --check dan 13 tautan pada lima dokumen |
+| Frontend/DevTools | SKIPPED: tidak mengubah UI web; preview WinForms bukan browser QA |
+| DB toko/cache produksi/OS install | Tidak dijalankan; tidak memakai DB toko sebagai fixture |
+| MySQL 8.4/Windows bersih/recovery key-media | PENDING, tidak ditutup dengan hasil MySQL 8.0.30 sebelumnya |
+
+Artefak privat: `storage/app/private/windows-installer/builds/setup-wizard-6dea6e7f070744c6aebe8d7d1d1a21ae/`.
+File EXE, preview dan laporan tidak masuk Git atau dianggap installer distribusi.
+
 ## Increment 3: Desktop, Background Dan LAN
+
 
 - [ ] Bangun shell WebView2 dengan login dan status runtime.
   - Acceptance: non-admin, origin/profil terjaga, tanpa privileged JS bridge;

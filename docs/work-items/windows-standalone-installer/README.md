@@ -13,6 +13,12 @@ pertama dan path backup/tool manual telah diimplementasikan pada source.
 Tidak diaktifkan pada instalasi toko. Panduan admin:
 [setup Windows](../../user-guide/INSTALLER-WINDOWS.md).
 
+Dilanjutkan 29 November 2026: helper check/initialize MySQL dan wizard native
+database/pemilik ditambahkan. User mengonfirmasi lingkungan Windows 11 bersih
+dengan MySQL 8.4 **belum tersedia** dan meminta implementasi dilanjutkan dahulu.
+Validasi policy, katalog/login terisolasi dan build native bukan kelulusan
+install/konkurensi MySQL 8.4. Tidak ada setup/service pada PC toko dijalankan.
+
 ## Owner Dan Lokasi
 
 - Lintas deployment, Platform/Identity, dan Platform/OperationalSettings.
@@ -88,7 +94,7 @@ mengaktifkan physical print atau menutup pending UAT lama.
 | --- | --- | --- |
 | 0 | Passed | Dokumen perencanaan, bukan implementasi |
 | 1 | Partial | Payload aplikasi dan preflight privat lulus; vendor bundled/QA OS pending; MySQL eksternal manual |
-| 2 | Partial | Inti runtime terisolasi, CLI owner dan backup teruji pada fixture; wizard/native install dan validasi koneksi/hak minimum masih pending |
+| 2 | Partial | Inti runtime/CLI/backup teruji; source wizard/check MySQL/provisioning tersedia, penerimaan native + MySQL 8.4 dan recovery media/key pending |
 | 3 | Planned | WebView2, LAN/HTTPS, service dan scheduler opsional |
 | 4 | Planned | Repair/update/uninstall dan pemulihan kegagalan |
 | 5 | Planned | Satu gate paket akhir pada Windows bersih dan handoff |

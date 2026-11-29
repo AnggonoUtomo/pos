@@ -60,6 +60,27 @@ internal static class InstallationSafetyTests
                 Require(RuntimeConfiguration.Check(Input() with { ProgramPath = Path.Combine(root, "file") }).Count > 0);
             });
             PayloadTests.Run(root);
+            Check("wizard input requires HTTPS, distinct accounts and a strong owner password", () =>
+            {
+                var request = new SetupRequest { Origin = "http://pos.test", Database = "mysql" };
+                Reject(() => InstallationCoordinator.Validate(request));
+                request = new SetupRequest { Origin = "https://pos-shop.test:8443", Database = "pos_shop",
+                    WebUser = "pos_web", WebPassword = "synthetic-only", MaintenanceUser = "pos_migrate",
+                    MaintenancePassword = "synthetic-only", OwnerName = "Pemilik", OwnerEmail = "owner@example.test",
+                    OwnerPassword = "synthetic-owner-123", OwnerConfirmation = "synthetic-owner-123" };
+                InstallationCoordinator.Validate(request);
+                Require(!request.ToString()!.Contains(request.OwnerPassword));
+                request.Origin = "https://pos.test/path";
+                Reject(() => InstallationCoordinator.Validate(request));
+                request.Origin = "https://pos.test";
+                request.WebUser = request.MaintenanceUser;
+                Reject(() => InstallationCoordinator.Validate(request));
+            });
+            Check("environment values are quoted and cannot inject extra settings", () =>
+            {
+                Require(InstallationCoordinator.QuoteEnvironment("a$\"b\\c") == "\"a\\$\\\"b\\\\c\"");
+                Reject(() => InstallationCoordinator.QuoteEnvironment("value\nAPP_DEBUG=true"));
+            });
             Console.WriteLine($"PASS: {passed} kasus; tidak ada service/database/registry yang diubah.");
             return 0;
         }
