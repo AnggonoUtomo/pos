@@ -378,6 +378,31 @@ module Hardware atau driver OS tanpa perluasan izin.
 
 ## Increment Dan QA
 
+### Paket Final Implementasi 29 November 2026
+
+User meminta meneruskan sampai installer utuh tanpa berhenti pada foundation.
+Scope diterima tetap sama: Inno Setup 6, runtime privat Apache/PHP, desktop
+WebView2, dua service opsional, HTTPS/LAN dan lifecycle aman. Windows bersih
+belum tersedia; lanjut build implementasi dan catat penerimaan runtime terpisah.
+Tidak menjalankan installer/service/firewall/certificate trust pada PC ini.
+
+File target mengikuti allowlist native di atas, ditambah file deployment nyata:
+`src/Pos.Setup/DeploymentState.cs` untuk metadata ownership lintas executable,
+`scripts/package-installer.ps1` untuk pin/hash/signature/staging vendor,
+`THIRD-PARTY-NOTICES.md`, serta test lifecycle pada harness existing. NuGet
+Microsoft.Web.WebView2 dipin pada desktop dan ServiceController pada host
+Windows; bukan dependency baru aplikasi Laravel. Compiler Inno memakai mode
+portable resmi, hanya dalam build privat tanpa registry/uninstaller global.
+
+Runtime Apache/PHP/host disimpan versioned `runtime/<release-id>/` agar update
+gagal tidak menimpa runtime aktif sebelumnya. Data/key/DB tetap di root terpisah.
+Update fase pertama hanya untuk schema migration identik, menolak downgrade
+dan perubahan schema tanpa rencana migrasi. Backup/recovery sebelum update;
+tidak melakukan down migration atau silent restore transaksi. Uninstall hanya
+melepas komponen OS dengan ownership ID/path yang cocok, tidak purge database
+atau data root. Opsi server autostart/LAN/trust CA/Scheduler terlihat pada wizard.
+
+
 ### Lanjutan 29 November 2026: Wizard Database Baru
 
 Instruksi melanjutkan penyelesaian installer mengikuti scope yang diterima.
@@ -486,6 +511,12 @@ increment lulus; push hanya sesudah paket selesai/instruksi eksplisit. Binary
 dan secret tidak masuk Git. Ukuran/waktu/disk minimum baru ditetapkan dari artifact.
 
 ## Batas Berhenti
+
+File orkestrasi paket final: `deployment/windows/src/Pos.Setup/RuntimeDeployment.cs`.
+Smoke build hanya menjalankan child Apache/PHP fixture tanpa service/trust OS
+atau database. Host service memakai publish self-contained multi-file agar tidak
+mengandalkan ekstraksi native DLL ke profil/temp virtual service account.
+Builder paket final memakai PowerShell 7; bukan prasyarat aplikasi klien.
 
 Sumber binary/lisensi/ABI/OS belum jelas, payload berisi data toko, first-owner
 guard gagal, ownership instalasi tidak terbukti, recovery berisiko hilang data,

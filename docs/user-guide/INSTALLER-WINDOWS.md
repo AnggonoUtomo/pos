@@ -2,28 +2,38 @@
 
 ## Status Saat Ini
 
-Ini panduan persiapan untuk admin instalasi, bukan pemberitahuan bahwa installer
-sudah siap dibagikan. Paket installer Windows lengkap, wizard WebView2,
-service, HTTPS/LAN dan uji Windows bersih masih belum selesai. Aplikasi toko
-yang sekarang tetap berjalan memakai konfigurasi existing.
+Paket EXE offline lengkap tersedia sebagai kandidat privat untuk penerimaan.
+Di dalamnya ada desktop WebView2, Apache/PHP, .NET self-contained dan installer
+runtime Microsoft. **Belum disahkan sebagai rilis produksi klien**: uji Windows
+11 bersih dengan MySQL 8.4, reboot, LAN dan perangkat fisik belum dilakukan.
+Aplikasi toko sekarang tidak dipindahkan atau diubah oleh proses build ini.
 
 MySQL dipasang manual oleh admin. Installer POS tidak akan membawa server,
 mysql atau mysqldump, mengelola service MySQL, atau memasang Laragon.
 
-## Urutan Instalasi Yang Dituju
+## Urutan Instalasi
 
 1. Admin menyiapkan Windows yang didukung dan memasang MySQL secara manual.
 2. Admin menyediakan database khusus yang baru/kosong serta akun aplikasi dan
    maintenance yang sesuai. Jangan menggunakan database toko/developer lama.
 3. Admin menyediakan `mysql` dan `mysqldump` dari instalasi manual, dengan versi
    yang sesuai. Keduanya diperlukan untuk backup dan verifikasi pemulihan.
-4. Helper/wizard internal kini memeriksa koneksi/hak database dan lokasi data.
-   Ini belum menjadi installer runtime offline lengkap atau bukti Windows bersih.
-5. Proses setup menjalankan migration dan katalog permission/role produksi
+4. Periksa checksum EXE terhadap file `.sha256`, lalu jalankan installer.
+   Jangan mematikan SmartScreen/antivirus; paket kandidat belum code-signed.
+   Pilih lokasi aplikasi baru, pemasangan Visual C++ dan WebView2 bila perlu.
+   Runtime yang sesuai atau lebih baru tidak dipasang ulang/downgrade.
+5. Wizard mengisi path runtime otomatis. Isi database, dua akun khusus, lokasi
+   `mysql.exe`/`mysqldump.exe`, data root baru dan profil pemilik. Gunakan
+   **Periksa database** terlebih dahulu. Pilih server otomatis, pemicu Laravel
+   Scheduler, akses LAN dan trust CA secara eksplisit. Untuk satu PC gunakan
+   `https://localhost:8443`; untuk LAN lihat bagian jaringan di bawah.
+6. Klik **Pasang dan mulai POS**, lalu konfirmasi. Proses setup menjalankan migration dan katalog permission/role produksi
    pada database baru, tanpa demo, akun default atau transaksi latihan.
-6. Pemilik mengisi nama, email, password awal dan konfirmasinya. Setelah sukses,
-   gunakan akun tersebut pada halaman login existing.
-7. Lengkapi identitas toko, master, kas, harga, stok dan shift melalui panduan
+   Password pemilik minimal 12 karakter dan maksimal 72 byte, konfirmasi sama.
+   Password migration hanya dipakai pada proses setup, tidak disimpan.
+7. Setelah status **POS siap**, tutup installer dan buka shortcut **POS Kasir**
+   sebagai pengguna Windows biasa. Login dengan akun yang dibuat tadi.
+8. Lengkapi identitas toko, master, kas, harga, stok dan shift melalui panduan
    operasional sebelum menerima transaksi toko.
 
 Jangan menjalankan `migrate:fresh`, `DatabaseSeeder`, atau seeder demo untuk
@@ -31,13 +41,17 @@ menyiapkan akun pemilik. Jangan mengarahkan setup ke database produksi lama.
 
 ## Lokasi Data Standalone
 
-Rancangan default memakai binary di Program Files dan data privat di
-`C:\ProgramData\POS`. Lokasi itu belum dibuat pada PC ini. Admin/installer
-menyiapkan direktori dengan izin akses yang sesuai sebelum aplikasi dimulai:
+Default binary di `C:\Program Files\POS`, data privat di
+`C:\ProgramData\POS`. Keduanya dibuat **saat installer dijalankan admin klien**,
+bukan oleh proses build pada PC toko. Struktur data utama:
 
 ```text
 <data-root>/
   config/.env
+  config/installation.json
+  config/httpd-<release-id>.conf
+  config/php/<release-id>/php.ini
+  certificates/
   cache/<release-id>/
   storage/app/private/
   storage/app/public/
@@ -46,11 +60,87 @@ menyiapkan direktori dengan izin akses yang sesuai sebelum aplikasi dimulai:
   storage/framework/views/
   storage/logs/
   backups/
+  recovery/                 # khusus admin, memuat secret pemulihan
 ```
 
 Env, key, backup dan direktori private tidak boleh dipublikasikan web atau
 dibagikan kepada kasir. Hanya `storage/app/public` yang boleh dipetakan sebagai
-media publik oleh konfigurasi server yang nanti diverifikasi.
+media publik oleh Apache. Eksekusi PHP/program pada media ditolak. CA private
+key tetap hanya untuk admin; service web hanya membaca sertifikat/key server.
+
+## MySQL Yang Disiapkan Admin
+
+Siapkan MySQL **8.4**, InnoDB, schema baru/kosong dan dua akun berbeda yang
+hanya dapat terhubung lokal. Akun web: SELECT, INSERT, UPDATE, DELETE. Akun
+migration: hak tersebut ditambah CREATE, DROP, REFERENCES, INDEX, ALTER, hanya
+pada schema yang dipilih. Tidak memakai root, role MySQL, GRANT OPTION atau
+hak global. Nama schema huruf kecil/angka/underscore, mulai dengan huruf.
+
+Untuk schema dengan `_`, grant harus literal, bukan wildcard; escape sesuai
+`partial_revokes` existing. Jangan mengubah pengaturan global MySQL untuk
+melewati validasi. Lokasi `mysql.exe` dan `mysqldump.exe` versi 8.4 dipilih
+melalui wizard tanpa mengubah PATH global.
+
+## Jaringan Toko Dan HTTPS
+
+1. Tentukan IP tetap/nama DNS yang dapat diakses dari server dan klien sebelum
+   setup. Isikan origin itu beserta port, misalnya `https://192.168.1.10:8443`.
+   Jangan memakai `localhost` jika tablet juga mengakses server tersebut.
+2. Aktifkan opsi LAN pada wizard. Installer hanya membuka port HTTPS milik
+   POS untuk profil firewall **Private**, asal **LocalSubnet**. MySQL dan QZ
+   tidak dibuka ke LAN. Admin memastikan jaringan toko dipercaya/Private.
+3. Installer membuat CA unik instalasi dan sertifikat untuk nama/IP origin,
+   lalu menambahkan CA ke trust PC server bila disetujui.
+4. Admin menyalin **hanya** `certificates/POS-CA.cer` ke perangkat LAN dan
+   memasangnya sebagai CA tepercaya sesuai prosedur perangkat. Jangan
+   menyalin `.key`, `.env`, seluruh data root atau recovery backup ke klien.
+5. Buka origin yang sama. Bila ada peringatan TLS, berhenti dan periksa
+   alamat/sertifikat; jangan melewati warning. DNS/IP tidak dibuat otomatis.
+
+Origin tidak diganti melalui Repair agar cookie, trust dan ownership stabil.
+Perubahan alamat/sertifikat perlu rencana admin terpisah sebelum masa berlaku
+sertifikat habis; wizard menolak reuse sertifikat yang mendekati kedaluwarsa.
+
+## Server Dan Jadwal
+
+Menutup jendela kasir tidak menghentikan server. Shortcut **Pengelola Server POS**
+meminta UAC untuk mulai/hentikan server dan backup manual. Opsi otomatis menentukan
+startup layanan saat Windows menyala; jika nonaktif, admin memulai lewat pengelola.
+Tidak ada PowerShell atau terminal yang muncul setiap menit.
+
+Service Scheduler adalah pemicu `artisan schedule:run`, bukan pengaturan jam
+backup. Aktifkan jadwal backup pada **Operasional** agar backup benar-benar
+dijalankan sesuai jam WIB. Bila service Scheduler tidak dipilih, admin dapat
+menyiapkan pemicu sendiri; jangan menjalankan dua pemicu pada instalasi sama.
+QZ Tray dan driver printer/scanner tetap dipasang manual pada PC kasir yang
+memakainya. Installer ini tidak mengaktifkan cetak fisik atau mengganti driver.
+
+## Update, Repair Dan Uninstall
+
+- Tutup jendela kasir, hentikan transaksi LAN dan jalankan installer baru.
+  Gate ownership/schema/downgrade diperiksa sebelum aplikasi ditimpa. Versi
+  awal hanya menerima **schema identik**; perubahan schema ditolak.
+- Sebelum update, runtime ditahan dan backup SQL + recovery ZIP privat dibuat.
+  SQL masuk `backups`, ZIP masuk `recovery` yang tidak diberi akses service web.
+  ZIP memuat config/APP_KEY, sertifikat/private key dan media; perlakukan sebagai
+  secret. Jika backup gagal, aplikasi tidak ditimpa. Tidak ada restore otomatis
+  yang berpotensi menimpa transaksi toko.
+- **Repair dan Konfigurasi POS** memakai data, pemilik dan key existing; tidak
+  membuat pemilik baru, seed ulang, `migrate:fresh` atau reset password.
+- Jika konfigurasi dibatalkan/gagal, status **POS BELUM SIAP** ditampilkan,
+  bukan sukses palsu. Binary dan hasil parsial dipertahankan. Jalankan Repair
+  jika metadata instalasi sudah ada. Bila masih `.setup-in-progress`, admin
+  memeriksa fase database/pemilik sebelum melanjutkan; jangan menghapus data.
+- Update yang terhenti sebelum wizard runtime dipanggil dapat meninggalkan
+  maintenance. Jalankan Repair pada folder yang sama; jangan menghapus
+  `update-guard.json` atau memaksa inisialisasi baru.
+- Uninstall melepas service/firewall/trust CA **milik instalasi ini saja** dan
+  menghapus binary. MySQL, database, data root, akun, media, backup, APP_KEY,
+  WebView2 dan Visual C++ bersama tetap dipertahankan. Cadangkan dahulu.
+
+Simpan recovery ZIP dan salinan data pada media terpisah yang terlindungi.
+Restore dilakukan admin pada lingkungan disposable terlebih dahulu; jangan
+menganggap backup lokal atau keberadaan ZIP sebagai bukti restore lulus.
 
 ## Mode Standalone
 
@@ -105,7 +195,8 @@ statusnya, hubungi admin; jangan menghapus akun/audit atau melakukan seed ulang.
 
 ## Wizard Internal Database Baru
 
-Tab **Database dan pemilik** pada build privat `Pos.Setup.exe` menyiapkan bagian
+Bagian ini hanya untuk alat preflight **tanpa argumen**, bukan wizard installer
+`--configure`. Tab **Database dan pemilik** pada alat internal menyiapkan bagian
 database/akun, bukan memasang server/HTTPS/WebView2. Gunakan hanya payload yang
 dibangun dari source dan manifest terverifikasi, pada instalasi klien baru.
 Jangan mengisi path workspace/data toko ini.
@@ -140,8 +231,8 @@ yang sama. Jika akun sudah ada, gunakan login, bukan reset setup. Marker
 `.setup-complete` hanya ditulis setelah proses pemilik berhasil.
 
 Hak direktori awal diberikan hanya kepada user setup, SYSTEM dan Administrator.
-Pemetaan hak akun service dan akses media publik belum disahkan; jangan membuka
-seluruh data root kepada kasir atau webserver. Backup manual memakai akun web
+Installer lengkap menambahkan izin terbatas untuk virtual account service POS;
+jangan membuka seluruh data root kepada kasir atau webserver. Backup manual memakai akun web
 tanpa hak DDL; restore disposable dilakukan admin terpisah, bukan memberi
 CREATE/DROP global pada akun web.
 

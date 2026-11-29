@@ -1,14 +1,30 @@
 using System.Net.NetworkInformation;
 using System.Security.Principal;
 using Microsoft.Win32;
+using System.Text.Json;
 
 namespace Pos.Setup;
 
 internal sealed class SetupWizard : Form
 {
-    public SetupWizard()
+    private readonly string? bundleRoot;
+    private readonly string release = "initial";
+    private readonly DeploymentState? existing;
+    internal bool Completed { get; private set; }
+
+    public SetupWizard(string? installedRoot = null)
     {
+        bundleRoot = installedRoot;
+        if (bundleRoot is not null)
+        {
+            if (!Path.IsPathFullyQualified(bundleRoot)) throw new InvalidDataException("Root instalasi tidak valid.");
+            PayloadVerifier.AssertNoReparsePoints(bundleRoot);
+            using var bundle = JsonDocument.Parse(File.ReadAllText(Path.Combine(bundleRoot, "bundle.json")));
+            release = bundle.RootElement.GetProperty("release").GetString() ?? throw new InvalidDataException("Rilis kosong.");
+            existing = RuntimeDeployment.Existing(bundleRoot);
+        }
         Text = "POS - Setup internal (belum installer produksi lengkap)";
+        if (bundleRoot is not null) Text = existing is null ? "POS - Instalasi toko baru" : "POS - Repair / update instalasi";
         ClientSize = new Size(920, 680);
         MinimumSize = new Size(760, 560);
         StartPosition = FormStartPosition.CenterScreen;
@@ -48,7 +64,7 @@ internal sealed class SetupWizard : Form
         var tabs = new TabControl { Dock = DockStyle.Fill };
         var preflight = new TabPage("Pemeriksaan PC");
         preflight.Controls.Add(layout);
-        tabs.TabPages.Add(preflight);
+        if (bundleRoot is null) tabs.TabPages.Add(preflight);
         tabs.TabPages.Add(DatabasePage());
         Controls.Add(tabs);
         CancelButton = close;
@@ -73,6 +89,15 @@ internal sealed class SetupWizard : Form
             fields.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 10, 8) }, 0, row);
             var input = new TextBox { Text = value, UseSystemPasswordChar = secret, Dock = DockStyle.Fill, MaxLength = secret ? 256 : 1024 };
             controls.Add(name, input);
+            if (bundleRoot is not null && new[] { "app", "manifest", "php", "release" }.Contains(name))
+            {
+                fields.Controls.Remove(fields.GetControlFromPosition(0, row));
+                fields.RowCount--;
+                fields.RowStyles.RemoveAt(fields.RowStyles.Count - 1);
+                page.Controls.Add(input);
+                input.Visible = false;
+                return;
+            }
             if (browse is null) fields.Controls.Add(input, 1, row);
             else
             {
@@ -116,13 +141,46 @@ internal sealed class SetupWizard : Form
         Field("email", "Email pemilik");
         Field("password", "Password pemilik (12-72 byte)", secret: true);
         Field("confirmation", "Konfirmasi password", secret: true);
+        var automatic = new CheckBox { Text = "Server otomatis saat Windows menyala", Checked = true, AutoSize = true };
+        var scheduler = new CheckBox { Text = "Aktifkan pemicu Laravel Scheduler", AutoSize = true };
+        var lan = new CheckBox { Text = "Akses LAN (firewall Private / LocalSubnet)", AutoSize = true };
+        var trust = new CheckBox { Text = "Percayai CA lokal POS di PC server ini", Checked = true, AutoSize = true };
+        if (bundleRoot is not null)
+        {
+            controls["app"].Text = Path.Combine(bundleRoot, "releases", release);
+            controls["manifest"].Text = Path.Combine(bundleRoot, "manifests", release + ".json");
+            controls["php"].Text = Path.Combine(bundleRoot, "runtime", release, "php", "php.exe");
+            controls["release"].Text = release;
+            controls["origin"].Text = existing?.Origin ?? "https://localhost:8443";
+            if (existing is not null)
+            {
+                controls["data"].Text = existing.DataRoot;
+                controls["data"].ReadOnly = true;
+                controls["origin"].ReadOnly = true;
+                automatic.Checked = existing.Automatic;
+                scheduler.Checked = existing.Scheduler;
+                lan.Checked = existing.Lan;
+                foreach (var key in new[] { "database", "port", "mysql", "dump", "maintenance", "maintenancePassword", "web", "webPassword", "name", "email", "password", "confirmation" })
+                    controls[key].Enabled = false;
+            }
+            var options = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Dock = DockStyle.Fill };
+            options.Controls.AddRange([automatic, scheduler, lan, trust]);
+            var row = fields.RowCount++;
+            fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            fields.Controls.Add(options, 0, row);
+            fields.SetColumnSpan(options, 2);
+        }
         scroll.Controls.Add(fields);
         frame.Controls.Add(scroll);
         var status = new Label { AutoSize = true, MaximumSize = new Size(820, 0), Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 12), Text =
             "MySQL 8.4 dan dua akun harus sudah disiapkan admin. Periksa tidak mengubah data. Inisialisasi hanya database baru; server/LAN/service belum dipasang oleh alat ini." };
+        if (bundleRoot is not null) status.Text = existing is null
+            ? "MySQL 8.4 dipasang manual. Siapkan database kosong dan dua akun khusus. Pilih opsi server, Scheduler dan akses LAN sebelum memasang POS."
+            : "Repair mempertahankan akun, database, APP_KEY dan media. Tidak menjalankan seed ulang atau mengubah schema.";
         frame.Controls.Add(status);
         var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
         var initialize = new Button { Text = "Inisialisasi database baru", AutoSize = true };
+        if (bundleRoot is not null) initialize.Text = existing is null ? "Pasang dan mulai POS" : "Repair / update POS";
         var check = new Button { Text = "Periksa database", AutoSize = true };
         var busy = false;
         var completed = false;
@@ -139,26 +197,43 @@ internal sealed class SetupWizard : Form
                     MysqlPath = Value("mysql"), MysqldumpPath = Value("dump"), MaintenanceUser = Value("maintenance"), MaintenancePassword = Value("maintenancePassword"),
                     WebUser = Value("web"), WebPassword = Value("webPassword"), OwnerName = Value("name"), OwnerEmail = Value("email"),
                     OwnerPassword = Value("password"), OwnerConfirmation = Value("confirmation") };
-                InstallationCoordinator.Validate(request);
-                if (mutate && MessageBox.Show(this, "Siapkan database kosong dan pemilik pertama? Hasil parsial tidak dihapus otomatis bila proses gagal. Tidak memasang service/server.",
+                if (existing is null) InstallationCoordinator.Validate(request);
+                if (mutate && MessageBox.Show(this, bundleRoot is null ? "Siapkan database kosong dan pemilik pertama? Hasil parsial tidak dihapus otomatis bila proses gagal. Tidak memasang service/server." :
+                    "Lanjutkan setup POS beserta opsi server, Scheduler, trust CA dan LAN yang dipilih? Data/key existing tidak direset. MySQL tidak dipasang atau diubah servicenya.",
                     "Konfirmasi setup baru", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                 busy = true;
                 scroll.Enabled = actions.Enabled = false;
+                var options = new RuntimeOptions(automatic.Checked, scheduler.Checked, lan.Checked, trust.Checked);
                 status.Text = "Sedang memeriksa" + (mutate ? " dan menyiapkan database baru" : " database tanpa perubahan") + ". Tunggu sampai proses selesai; tidak ada jendela terminal berkala.";
-                await Task.Run(async () => { if (mutate) await InstallationCoordinator.InitializeAsync(request); else await InstallationCoordinator.CheckAsync(request); });
+                await Task.Run(async () =>
+                {
+                    if (bundleRoot is not null && mutate) await RuntimeDeployment.InstallAsync(request, bundleRoot, options);
+                    else if (existing is not null) PayloadVerifier.Verify(request.ApplicationPath, request.ManifestPath);
+                    else if (mutate) await InstallationCoordinator.InitializeAsync(request);
+                    else await InstallationCoordinator.CheckAsync(request);
+                });
                 completed = mutate;
+                Completed = mutate;
                 status.Text = mutate ? "Database dan pemilik berhasil disiapkan. Ini belum memasang server/HTTPS/LAN; simpan folder data untuk tahap runtime berikutnya." :
                     "Pemeriksaan database lulus. Belum ada schema, akun atau file konfigurasi dibuat.";
+                if (bundleRoot is not null && mutate) status.Text = "POS siap dibuka di " + request.Origin + ". Gunakan shortcut POS. Tutup jendela kasir tidak menghentikan server.";
+                else if (existing is not null) status.Text = "Hash payload terverifikasi. Akun/key/database existing tidak diubah; ini bukan pengujian koneksi database.";
                 if (mutate) foreach (var key in new[] { "maintenancePassword", "webPassword", "password", "confirmation" }) controls[key].Clear();
             }
             catch (InvalidDataException error) { status.Text = error.Message; }
             catch (Exception) { status.Text = "Setup belum selesai. Periksa path, izin file dan prasyarat; jangan hapus data parsial. Detail sensitif tidak ditampilkan."; }
-            finally { busy = false; scroll.Enabled = actions.Enabled = !completed; }
+            finally { busy = false; scroll.Enabled = !completed; actions.Enabled = true; check.Enabled = initialize.Enabled = !completed; }
         }
         check.Click += async (_, _) => await Run(false);
         initialize.Click += async (_, _) => await Run(true);
         actions.Controls.Add(initialize);
         actions.Controls.Add(check);
+        if (bundleRoot is not null)
+        {
+            var done = new Button { Text = "Tutup", AutoSize = true };
+            done.Click += (_, _) => Close();
+            actions.Controls.Add(done);
+        }
         frame.Controls.Add(actions);
         page.Controls.Add(frame);
         return page;

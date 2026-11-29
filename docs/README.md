@@ -7,8 +7,8 @@ garis besar PRD dan ADR lama yang sudah dipindahkan ke dokumen aktif ini.
 ## Mulai Di Sini
 
 Rencana distribusi baru: [Installer Windows standalone dan WebView2](work-items/windows-standalone-installer/README.md).
-PLAN diterima untuk mulai tooling build dan preflight. MySQL dipasang manual
-oleh admin, bukan dibundel; gate komponen bundled/implementasi/QA tetap terbuka.
+Paket EXE offline, wizard dan runtime privat diimplementasikan. MySQL dipasang
+manual oleh admin, bukan dibundel; penerimaan Windows bersih dan rilis klien tetap terbuka.
 Tidak mengizinkan pemasangan service pada PC toko.
 Deployment existing tetap berlaku.
 

@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory = $true)][ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit,
     [switch]$FetchBuildTools,
     [switch]$ApplicationPayload,
-    [switch]$Distribution
+    [switch]$Distribution,
+    [string]$VerifiedApplicationBuild
 )
 
 Set-StrictMode -Version Latest
@@ -11,7 +12,9 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 $lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'components.lock.json') -Raw | ConvertFrom-Json
 if ($Distribution) {
-    throw ('Distribusi penuh belum tersedia: ' + $lock.distributionStatus + '. Tidak membuat installer yang seolah siap produksi.')
+    if (-not $VerifiedApplicationBuild) { throw 'Build EXE membutuhkan -VerifiedApplicationBuild yang menunjuk build aplikasi PASS dengan source frontend/lockfile sama.' }
+    & (Join-Path $PSScriptRoot 'scripts/package-installer.ps1') -SourceCommit $SourceCommit -VerifiedApplicationBuild $VerifiedApplicationBuild
+    return
 }
 $private = Join-Path $repo 'storage\app\private\windows-installer'
 if ($lock.schemaVersion -ne 1) { throw 'Schema komponen tidak didukung.' }

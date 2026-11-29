@@ -2,11 +2,86 @@
 
 ## Status
 
+30 November 2026: paket EXE offline utuh berhasil dikompilasi. Payload, runtime
+HTTPS fixture dan native gate lulus, tanpa memasang komponen pada PC toko.
+Penerimaan Windows bersih tetap pending karena user mengonfirmasi lingkungan
+belum tersedia. Implementasi selesai tidak sama dengan instalasi klien lulus.
+
+Checklist paket final:
+
+- [x] Scope final, batas OS/MySQL dan file implementasi dicatat sebelum coding.
+- [x] Pin/download/hash/signature serta notice/lisensi vendor disertakan;
+  review hak distribusi final tetap gate rilis klien.
+- [x] Implementasi desktop WebView2 dengan origin/profil/print terbatas;
+  native build/policy lulus, UI interaktif dan printer tetap pending.
+- [x] Implementasi host web/Scheduler tanpa terminal serta ownership/ACL;
+  tidak mengklaim SCM/ACL aktual sudah diuji pada Windows bersih.
+- [x] Implementasi wizard instalasi/HTTPS/LAN dan opsi OS eksplisit.
+- [x] Implementasi backup/update/repair/uninstall tanpa reset data/key;
+  penerimaan lifecycle/restore penuh tetap pending.
+- [x] Build satu EXE offline lengkap, manifest, checksum dan panduan.
+- [x] Gate terfokus/review lulus; source dipisahkan dari binary dan file user.
+- [ ] Penerimaan pada Windows bersih: pending lingkungan, bukan compiler PASS.
+
 PLAN diterima untuk memulai Increment 1. Tanggal: 22 November 2026.
 MySQL tetap dipilih untuk aplikasi tertutup. Revisi 23 November 2026: dipasang
 manual oleh admin, bukan dibundel; pengajuan Oracle dihentikan. Distribusi
-penuh belum diimplementasikan; build privat/preflight dikerjakan terpisah.
+penuh saat itu belum diimplementasikan; status terbaru mengikuti hasil paket
+30 November di bawah. Checklist increment lama tetap membedakan acceptance
+runtime yang belum diuji dari implementasi source.
 Checklist dicentang sesudah hasil diperiksa, bukan saat pekerjaan dimulai.
+
+## Hasil Paket EXE, 30 November 2026
+
+Artefak privat: `storage/app/private/windows-installer/builds/i-ab32339b4f1d/`.
+Hanya EXE pada `output/` dan checksum yang menjadi kandidat distribusi; jangan
+membagikan staging, recovery, cache builder atau direktori private lainnya.
+
+- EXE: `output/POS-Setup-f0b2b44162c8-win-x64.exe`.
+- Versi file: `0.1.338.0`; ukuran 458.189.425 byte (sekitar 458 MB).
+- SHA256: `0daccd7aceb6950f54146bccd311d0f874e08e225fc3ee2c1865b7f4af75ec75`.
+- Checksum berdampingan dengan EXE; `build-report.json` mengikat source,
+  tooling, hash vendor dan bukti gate. Compiler final: `compiler-version.log`.
+- Status: **BUILD_VERIFIED**, **INSTALL_VERIFIED=false**, **CLEAN_WINDOWS_PENDING**.
+
+| Pemeriksaan | Hasil dan batas |
+| --- | --- |
+| Payload aplikasi | PASS, 7.890 file; source `f0b2b44162c8a73a19c0f448954ea858657c6412`, manifest/hash allowlist, tanpa data toko |
+| Reuse vendor/frontend | PASS; source frontend dan lockfile identik dengan build aplikasi terverifikasi `095b625c1b73`; tidak mengulang typecheck/lint/build yang tidak berubah |
+| Native assertion harness | PASS, 57 kasus, tanpa service/database/registry mutation |
+| Native publish | PASS Setup/Desktop/Host, warnings-as-errors; lockfile konsisten. Host multi-file agar tidak bergantung pada temp/profil virtual account |
+| NuGet audit | PASS tiga project, 0 vulnerability, termasuk dependency transitive; JSON `audit-Pos.*.json` privat |
+| Apache/PHP/HTTPS bundled | PASS aktual: CA custom-root fixture tanpa trust OS, port loopback acak, login/aset offline/cookie secure, root langsung login, media publik dan penolakan env/SQL/program pada media |
+| Compiler Inno 6.7.4 | PASS; satu EXE offline dengan PHP 8.4.28 TS, Apache 2.4.71, .NET self-contained, VC redist dan WebView2 offline |
+| Regresi PHP aplikasi | Hasil source sama dipakai kembali: 1.050 test, 8.426 assertion, 1 skip opt-in MySQL; tidak mengulang gate tanpa perubahan aplikasi |
+| Parser/diff/link/source review | Diperiksa sebelum save point; scope hanya deployment dan dokumentasi terkait |
+| Browser/DevTools | SKIPPED, tidak ada perubahan halaman React/web. HTTP fixture bukan QA WebView2/WinForms interaktif; native UI/print tetap pending lingkungan penerimaan |
+| Migration/status toko | SKIPPED, tidak ada migration/schema bisnis baru atau aktivasi pada DB toko |
+| Windows bersih/MySQL 8.4/SCM/reboot/LAN/repair/restore | PENDING lingkungan; tidak ditutup oleh compile atau smoke loopback |
+| Code signing dan hak distribusi final | PENDING sebelum rilis klien; binary kandidat tidak ditandatangani |
+
+Perbaikan selama gate: MPM Windows sudah compiled-in sehingga tidak dimuat
+sebagai DLL module; lock host diselaraskan setelah single-file dinonaktifkan;
+staging dipendekkan karena batas MAX_PATH Inno 6. Probe awal sempat gagal tanpa
+diagnostik rinci, probe fixture berikutnya lulus. Diagnostik khusus fixture kini
+hanya type/stack tanpa message/body/credential, timeout startup ditangani dengan
+batas waktu, dan cleanup tidak menutupi kegagalan proses yang belum dimulai.
+Tidak mengklaim akar kegagalan probe pertama terbukti dari log generik.
+
+Build dilanjutkan dari payload yang sudah lulus; hanya publish/probe/compiler
+yang terdampak diulang. `build-report.json` mencatat resume, source tooling dirty
+saat build, SHA256 source/binary dan gate. Staging percobaan gagal dipertahankan
+privat; tidak dianggap kandidat lain yang boleh dibagikan.
+
+Review keamanan: service memiliki ownership ID + ImagePath; OS choices terlihat;
+private data/APP_KEY tidak berada pada document root; recovery ZIP memuat CA
+private key sehingga disimpan di `recovery/` khusus admin, bukan folder backup
+yang dapat dibaca service web. Tidak ada bypass TLS, akun baku, demo seed,
+silent reset/restore, service takeover atau penghapusan database saat uninstall.
+
+Tidak disentuh: `.env`/cache/DB/transaksi/role produksi, konfigurasi Laragon,
+service/task/firewall/trust Windows existing, driver/QZ, VM, Old-docs dan LSP user.
+Save point source dibuat setelah gate; binary tetap privat dan tidak masuk Git.
 
 ## Sebelum Mulai
 

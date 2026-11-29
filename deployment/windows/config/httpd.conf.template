@@ -1,0 +1,73 @@
+ServerRoot "{{APACHE}}"
+Listen {{LISTEN}}
+ServerName {{HOST}}:{{PORT}}
+PidFile "{{LOG}}/httpd-{{RELEASE}}.pid"
+ServerTokens Prod
+ServerSignature Off
+TraceEnable Off
+Timeout 120
+KeepAlive On
+MaxKeepAliveRequests 100
+KeepAliveTimeout 3
+ThreadsPerChild 64
+MaxConnectionsPerChild 10000
+LoadModule authz_core_module modules/mod_authz_core.so
+LoadModule authz_host_module modules/mod_authz_host.so
+LoadModule access_compat_module modules/mod_access_compat.so
+LoadModule dir_module modules/mod_dir.so
+LoadModule mime_module modules/mod_mime.so
+LoadModule alias_module modules/mod_alias.so
+LoadModule rewrite_module modules/mod_rewrite.so
+LoadModule headers_module modules/mod_headers.so
+LoadModule env_module modules/mod_env.so
+LoadModule setenvif_module modules/mod_setenvif.so
+LoadModule ssl_module modules/mod_ssl.so
+LoadModule socache_shmcb_module modules/mod_socache_shmcb.so
+LoadModule log_config_module modules/mod_log_config.so
+LoadModule php_module "{{PHP}}/php8apache2_4.dll"
+PHPIniDir "{{PHP_CONFIG}}"
+TypesConfig "{{APACHE}}/conf/mime.types"
+ErrorLog "{{LOG}}/apache-error.log"
+LogLevel warn
+# Request payload/query/cookies are deliberately not written to the access log.
+LogFormat "%a %t %m %U %>s %b" pos
+CustomLog "{{LOG}}/apache-access.log" pos
+<Directory />
+    AllowOverride None
+    Require all denied
+</Directory>
+<VirtualHost {{LISTEN}}>
+    ServerName {{HOST}}
+    DocumentRoot "{{PUBLIC}}"
+    SSLEngine on
+    SSLProtocol -all +TLSv1.2 +TLSv1.3
+    SSLCertificateFile "{{CERT}}/server.crt"
+    SSLCertificateKeyFile "{{CERT}}/server.key"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    <Directory "{{PUBLIC}}">
+        Options -Indexes -Includes -ExecCGI +FollowSymLinks
+        AllowOverride None
+        Require ip {{CLIENTS}}
+        DirectoryIndex index.php
+        RewriteEngine On
+        RewriteCond %{REQUEST_FILENAME} !-d
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteRule ^ index.php [L]
+        <FilesMatch "\.php$">
+            SetHandler application/x-httpd-php
+        </FilesMatch>
+    </Directory>
+    Alias /storage "{{MEDIA}}"
+    <Directory "{{MEDIA}}">
+        Options -Indexes -Includes -ExecCGI
+        AllowOverride None
+        Require ip {{CLIENTS}}
+        <FilesMatch "(?i)\.(php[0-9]?|phtml|phar|cgi|pl|exe|dll|bat|cmd|ps1)$">
+            Require all denied
+        </FilesMatch>
+    </Directory>
+    <FilesMatch "(?i)(^\.|\.(env|sql|sqlite|bak|pem|key|pfx|p12)$)">
+        Require all denied
+    </FilesMatch>
+</VirtualHost>

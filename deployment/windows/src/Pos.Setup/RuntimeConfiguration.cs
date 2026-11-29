@@ -7,6 +7,37 @@ public static class RuntimeConfiguration
 {
     public static readonly string[] ServiceNames = ["PosStandaloneWeb", "PosStandaloneScheduler"];
 
+    public static void WriteFiles(DeploymentState state, string templates)
+    {
+        state.Validate();
+        string Normalize(string path) => path.Replace('\\', '/');
+        var values = new Dictionary<string, string>
+        {
+            ["APACHE"] = Normalize(Path.Combine(state.RuntimePath, "apache")),
+            ["PHP"] = Normalize(Path.Combine(state.RuntimePath, "php")),
+            ["PUBLIC"] = Normalize(Path.Combine(state.ApplicationPath, "public")),
+            ["MEDIA"] = Normalize(Path.Combine(state.DataRoot, "storage", "app", "public")),
+            ["CERT"] = Normalize(Path.Combine(state.DataRoot, "certificates")),
+            ["LOG"] = Normalize(Path.Combine(state.DataRoot, "storage", "logs")),
+            ["TEMP"] = Normalize(Path.Combine(state.DataRoot, "storage", "framework", "temp")),
+            ["SESSIONS"] = Normalize(Path.Combine(state.DataRoot, "storage", "framework", "sessions")),
+            ["PHP_CONFIG"] = Normalize(Path.GetDirectoryName(state.PhpConfig)!),
+            ["RELEASE"] = state.Release, ["HOST"] = new Uri(state.Origin).DnsSafeHost,
+            ["PORT"] = state.HttpsPort.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["LISTEN"] = (state.Lan ? "0.0.0.0:" : "127.0.0.1:") + state.HttpsPort.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["CLIENTS"] = state.Lan ? "127.0.0.1 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16" : "127.0.0.1 ::1"
+        };
+        foreach (var target in new[] { ("php.ini.template", state.PhpConfig), ("httpd.conf.template", state.HttpdConfig) })
+        {
+            var content = File.ReadAllText(Path.Combine(templates, target.Item1));
+            foreach (var pair in values) content = content.Replace("{{" + pair.Key + "}}", pair.Value, StringComparison.Ordinal);
+            if (content.Contains("{{", StringComparison.Ordinal)) throw new InvalidDataException("Template runtime belum lengkap.");
+            Directory.CreateDirectory(Path.GetDirectoryName(target.Item2)!);
+            File.WriteAllText(target.Item2, content);
+        }
+        Directory.CreateDirectory(Path.Combine(state.DataRoot, "storage", "framework", "temp"));
+    }
+
     public static List<string> Check(PreflightInput input)
     {
         var errors = new List<string>();

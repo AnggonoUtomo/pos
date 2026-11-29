@@ -6,7 +6,7 @@ Disetujui untuk mulai Increment 1, 22 November 2026. Build privat/staging dan
 preflight dikerjakan; bukan izin deployment pada PC toko. Revisi user
 23 November 2026: MySQL beserta alat backup dipasang manual oleh admin,
 tidak dibundel. Pengajuan Oracle dihentikan sebelum dikirim. Implementasi
-installer lengkap dan QA Windows bersih tetap belum selesai.
+installer dilanjutkan sampai paket EXE utuh; QA Windows bersih tetap terpisah.
 
 Dilanjutkan 27 November 2026: inti env/storage/cache standalone, CLI pemilik
 pertama dan path backup/tool manual telah diimplementasikan pada source.
@@ -18,6 +18,12 @@ database/pemilik ditambahkan. User mengonfirmasi lingkungan Windows 11 bersih
 dengan MySQL 8.4 **belum tersedia** dan meminta implementasi dilanjutkan dahulu.
 Validasi policy, katalog/login terisolasi dan build native bukan kelulusan
 install/konkurensi MySQL 8.4. Tidak ada setup/service pada PC toko dijalankan.
+
+Dilanjutkan 30 November 2026: desktop WebView2, Apache/PHP privat, host service
+tanpa terminal, opsi Scheduler/LAN/trust CA, backup-update, repair dan uninstall
+aman diimplementasikan. Build EXE dan bukti terbaru dicatat pada checklist.
+**BUILD_VERIFIED tidak berarti INSTALL_VERIFIED**; Windows bersih/MySQL 8.4,
+SCM/reboot/LAN/perangkat fisik tetap membutuhkan lingkungan penerimaan.
 
 ## Owner Dan Lokasi
 
@@ -93,11 +99,11 @@ mengaktifkan physical print atau menutup pending UAT lama.
 | No | Status | Hasil |
 | --- | --- | --- |
 | 0 | Passed | Dokumen perencanaan, bukan implementasi |
-| 1 | Partial | Payload aplikasi dan preflight privat lulus; vendor bundled/QA OS pending; MySQL eksternal manual |
+| 1 | Build verified, QA OS pending | Payload dan runtime vendor dipin; EXE offline tersedia, MySQL eksternal manual |
 | 2 | Partial | Inti runtime/CLI/backup teruji; source wizard/check MySQL/provisioning tersedia, penerimaan native + MySQL 8.4 dan recovery media/key pending |
-| 3 | Planned | WebView2, LAN/HTTPS, service dan scheduler opsional |
-| 4 | Planned | Repair/update/uninstall dan pemulihan kegagalan |
-| 5 | Planned | Satu gate paket akhir pada Windows bersih dan handoff |
+| 3 | Implemented, QA OS pending | WebView2, LAN/HTTPS, service dan scheduler opsional |
+| 4 | Implemented, QA lifecycle pending | Backup/update schema sama, repair/uninstall aman; belum diuji SCM/Windows bersih |
+| 5 | Build candidate | Paket EXE offline; penerimaan Windows bersih dan signing belum disahkan |
 
 ## Handoff
 

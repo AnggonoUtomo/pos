@@ -11,5 +11,8 @@
     <Compile Include="../../src/Pos.Setup/PayloadVerifier.cs" Link="PayloadVerifier.cs" />
     <Compile Include="../../src/Pos.Setup/RuntimeConfiguration.cs" Link="RuntimeConfiguration.cs" />
     <Compile Include="../../src/Pos.Setup/InstallationCoordinator.cs" Link="InstallationCoordinator.cs" />
+    <Compile Include="../../src/Pos.Setup/DeploymentState.cs" Link="DeploymentState.cs" />
+    <Compile Include="../../src/Pos.Desktop/DesktopPolicy.cs" Link="DesktopPolicy.cs" />
+    <Compile Include="../../src/Pos.Setup/CertificateManager.cs" Link="CertificateManager.cs" />
   </ItemGroup>
 </Project>

@@ -160,6 +160,19 @@ public static class InstallationCoordinator
         var start = new ProcessStartInfo(input.PhpPath) { WorkingDirectory = input.ApplicationPath, UseShellExecute = false,
             CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
+        // The ZIP runtime has no machine php.ini; never inherit the builder/Laragon configuration.
+        start.ArgumentList.Add("-n");
+        start.ArgumentList.Add("-d");
+        start.ArgumentList.Add("extension_dir=" + Path.Combine(Path.GetDirectoryName(input.PhpPath)!, "ext"));
+        foreach (var extension in new[] { "bz2", "curl", "fileinfo", "gd", "intl", "mbstring", "mysqli", "openssl", "pdo_mysql", "zip" })
+        {
+            start.ArgumentList.Add("-d");
+            start.ArgumentList.Add("extension=" + extension);
+        }
+        start.ArgumentList.Add("-d");
+        start.ArgumentList.Add("display_errors=0");
+        start.ArgumentList.Add("-d");
+        start.ArgumentList.Add("log_errors=0");
         foreach (var key in start.Environment.Keys.ToArray())
             if (Regex.IsMatch(key, "^(APP_|DB_|VITE_|POS_|MYSQL_|CACHE_|SESSION_|QUEUE_|MAIL_|LOG_|LARAVEL_)", RegexOptions.IgnoreCase))
                 start.Environment.Remove(key);

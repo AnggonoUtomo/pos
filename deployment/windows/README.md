@@ -2,26 +2,32 @@
 
 ## Status
 
-Implementasi awal Increment 1: staging aplikasi dan alat preflight internal.
-**Belum installer produksi.** Belum ada provision MySQL, akun pertama, desktop
-WebView2, service, TLS LAN, repair atau uninstall. Tidak menjalankan installer
-pada PC toko untuk menguji hasil build.
+Paket installer offline lengkap diimplementasikan: desktop WebView2, runtime
+Apache/PHP privat, wizard database/pemilik, HTTPS, service web dan pemicu Laravel
+Scheduler opsional, backup sebelum update, repair dan uninstall tanpa hapus data.
+Statusnya **kandidat privat, belum disahkan pada Windows bersih**. Tidak
+menjalankan pemasangan service/trust/firewall/runtime pada PC toko sebagai QA.
 
 Revisi user 23 November 2026: MySQL beserta mysql/mysqldump dipasang manual
 oleh admin, tidak dibundel atau dikelola installer. Pengajuan Oracle dihentikan
 sebelum dikirim. Manifest membedakan vendor bundled dari prasyarat eksternal.
-`-Distribution` tetap berhenti sebelum download/build/mutasi dengan status
-BLOCKED_IMPLEMENTATION: installer penuh, pin/lisensi vendor bundled dan QA
-belum selesai. Tidak membeli lisensi atau mengganti MySQL/lisensi POS.
+`-Distribution` membangun EXE dari payload aplikasi PASS yang source frontend dan
+lockfile-nya identik. Pin/hash/signature vendor dan smoke HTTPS diperiksa sebelum
+compiler. Tidak membeli lisensi atau mengganti MySQL/lisensi POS. Review hak
+distribusi final dan penerimaan Windows tetap wajib sebelum rilis klien.
 
 ## Isi
 
-- `components.lock.json`: SDK portable terkunci beserta SHA512 dari metadata
-  Microsoft; vendor bundled pending dan prasyarat MySQL manual dipisahkan.
+- `components.lock.json`: SDK/SHA512 dan pin SHA256 vendor runtime/compiler;
+  prasyarat MySQL manual dipisahkan dari komponen bundled.
 - `app-files.json`: source build dan payload yang boleh disalin.
 - `build.ps1`: build privat dari commit aplikasi, test pengaman, EXE preflight,
   lalu opsional vendor produksi/aset frontend di staging baru.
-- `src/Pos.Setup`: preflight WinForms read-only dan verifier payload.
+- `scripts/package-installer.ps1`, `installer/pos.iss`: build satu EXE offline.
+- `src/Pos.Setup`: wizard WinForms, verifier, TLS dan lifecycle milik instalasi.
+- `src/Pos.Desktop`: kasir WebView2 non-admin, profil lokal dan origin terbatas.
+- `src/Pos.Scheduler`: host Windows tanpa terminal; web dan Scheduler terpisah.
+- `config/`: template Apache/PHP tanpa path atau credential toko.
 - `tests/Pos.Deployment.Tests`: assertion harness .NET tanpa test SDK eksternal.
 - `scripts/verify-payload.ps1`: pemeriksaan ulang payload menggunakan verifier
   yang sudah dibangun. Tidak menjalankan Laravel atau mengakses database.
@@ -41,6 +47,25 @@ Dari root repository, memakai PowerShell Windows bawaan:
 ./deployment/windows/build.ps1 -SourceCommit <commit-40-karakter> -FetchBuildTools -ApplicationPayload
 ```
 
+Untuk paket EXE, setelah vendor pada lock dan build aplikasi PASS tersedia:
+
+```powershell
+pwsh -NoProfile -File ./deployment/windows/build.ps1 -SourceCommit <commit-40-karakter> -Distribution -VerifiedApplicationBuild <folder-build-aplikasi-PASS>
+```
+
+Builder paket memakai PowerShell 7 (`pwsh`, build-only), bukan runner aplikasi.
+Hasil ada di `storage/app/private/windows-installer/builds/i-*/output/`:
+satu `POS-Setup-*-win-x64.exe` dan checksum SHA256. Report di parent menyatakan
+`buildVerified`, `installVerified`, source aplikasi dan hash source tooling.
+Jangan membagikan seluruh staging. EXE kandidat belum code-signed; proteksi
+Windows tidak boleh dimatikan untuk menyembunyikan warning publisher.
+
+Runtime vendor dikunci di manifest; hash/signature salah berarti berhenti.
+Smoke menjalankan Apache/PHP bundled pada port loopback acak, CA fixture tanpa
+trust OS, data sementara, tanpa koneksi DB. Login/aset offline/cookie secure,
+redirect `/login`, media publik dan penolakan URL privat diuji. Ini bukan
+kelulusan SCM, MySQL 8.4, WebView2 interaktif atau Windows bersih.
+
 `-FetchBuildTools` hanya mengunduh SDK ZIP ke folder privat bila belum ada;
 bukan menjalankan installer SDK global. Hash SHA512 diperiksa sebelum ekstraksi,
 publisher `dotnet.exe` harus Microsoft/Authenticode Valid, versi SDK harus sama
@@ -48,9 +73,9 @@ dengan `global.json`. Jangan mengubah ExecutionPolicy global atau bypass proteks
 Windows bila script diblokir; minta admin meninjau script dan kebijakan setempat.
 
 Tanpa `-ApplicationPayload`, hanya test dan EXE preflight yang dibangun.
-Build memerlukan koneksi internet dan tool pembuat PHP 8.4/Composer/Node/npm;
+Build aplikasi awal memerlukan koneksi internet dan tool pembuat PHP 8.4/Composer/Node/npm;
 ini bukan dependency yang akan diwajibkan pada komputer klien. Runtime PHP
-bundled sendiri baru dinilai setelah pin ABI/lisensi vendor dituntaskan.
+bundled dinilai melalui smoke terisolasi pada build paket, bukan runtime Laragon.
 
 Pipeline aplikasi:
 
@@ -98,10 +123,12 @@ Port DB yang terpakai bukan konflik, karena MySQL dikelola admin. Preflight
 ini tidak menguji koneksi/hak database atau ketersediaan alat backup;
 output CLI menyatakan `databaseConnectionVerified=false`.
 Windows 11 x64 adalah kandidat; lifecycle edisi dan QA OS bersih tetap wajib.
-EXE tanpa argumen membuka pemeriksaan PC dan tab **Database dan pemilik**.
+Helper `Pos.Setup.exe` tanpa argumen membuka pemeriksaan PC dan tab **Database dan pemilik**.
 Tab kedua kini dapat memeriksa MySQL 8.4/alat manual/dua akun dengan grant
 minimum serta menginisialisasi database kosong dari payload terverifikasi.
-Ini bukan pemasangan server/runtime atau installer produksi lengkap. Panduan:
+Mode internal tersebut bukan pemasangan server/runtime. Installer EXE memakai
+`--configure <program-root>` untuk wizard lengkap dan `--manage <program-root>`
+untuk pengelola server; kedua mode meminta UAC. Panduan:
 [setup admin](../../docs/user-guide/INSTALLER-WINDOWS.md#wizard-internal-database-baru).
 `--preflight-defaults` tetap hanya pemeriksaan PC, bukan koneksi DB yang belum
 diisi user. `--preview-setup <path-png-baru>` hanya menggambar form kosong untuk
@@ -115,8 +142,10 @@ existing dan daftar seed katalog eksplisit; tidak memakai DatabaseSeeder,
 IdentityAccessSeeder, demo/lifecycle atau migrate:fresh. Hasil parsial disimpan
 untuk admin, bukan dihapus otomatis. Password web dan APP_KEY berada di data
 root privat; credential maintenance tidak dipersistenkan.
-EXE self-contained dapat mengekstrak library native ke cache sementara .NET;
-tidak memasang runtime global atau service. Artefak belum code-signed.
+Helper setup self-contained dapat mengekstrak library native ke cache sementara
+.NET. Mode pemeriksaan tidak memasang runtime global atau service. Host service
+multi-file tidak bergantung pada ekstraksi ke profil virtual account. Artefak
+belum code-signed.
 
 ## Batas Keamanan Dan Handoff
 

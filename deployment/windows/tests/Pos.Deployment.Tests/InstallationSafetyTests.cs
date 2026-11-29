@@ -60,6 +60,84 @@ internal static class InstallationSafetyTests
                 Require(RuntimeConfiguration.Check(Input() with { ProgramPath = Path.Combine(root, "file") }).Count > 0);
             });
             PayloadTests.Run(root);
+            Check("desktop only accepts HTTPS canonical origin and never private/local protocols", () =>
+            {
+                Require(DesktopPolicy.Allows("https://pos-shop.test:8443", "https://pos-shop.test:8443/login"));
+                Require(!DesktopPolicy.Allows("https://pos-shop.test:8443", "https://evil.test/login"));
+                Require(!DesktopPolicy.Allows("https://pos-shop.test:8443", "http://pos-shop.test:8443/login"));
+                Require(!DesktopPolicy.Allows("https://pos-shop.test:8443", "file:///C:/secret"));
+                Require(!DesktopPolicy.Allows("https://pos-shop.test:8443", "javascript:alert(1)"));
+            });
+            Check("deployment state rejects traversal, unrelated data root and invalid identity", () =>
+            {
+                var state = new DeploymentState { InstallationId = Guid.NewGuid().ToString("N"), ProgramRoot = program,
+                    DataRoot = Path.Combine(root, "data-final"), Release = "f0b2b44a1234", Origin = "https://pos-shop.test:8443",
+                    SchemaFingerprint = new string('a', 64) };
+                state.Validate();
+                Require(state.ApplicationPath.EndsWith(Path.Combine("releases", state.Release)));
+                state.Release = "../escape";
+                Reject(state.Validate);
+                state.Release = "f0b2b44a1234";
+                state.DataRoot = Path.Combine(program, "data");
+                Reject(state.Validate);
+            });
+            var installation = new DeploymentState { InstallationId = Guid.NewGuid().ToString("N"), ProgramRoot = program,
+                DataRoot = Path.Combine(root, "fixture-data"), Release = "f0b2b44a1234", Origin = "https://localhost:8443",
+                SchemaFingerprint = new string('a', 64), ReleaseSequence = 200 };
+            Check("repair/update rejects downgrade, schema changes and foreign installation", () =>
+            {
+                DeploymentState Copy() => System.Text.Json.JsonSerializer.Deserialize<DeploymentState>(System.Text.Json.JsonSerializer.Serialize(installation))!;
+                var next = Copy();
+                next.ReleaseSequence++;
+                DeploymentState.RequireCompatibleUpdate(installation, next);
+                next.ReleaseSequence = 199;
+                Reject(() => DeploymentState.RequireCompatibleUpdate(installation, next));
+                next = Copy(); next.SchemaFingerprint = new string('b', 64);
+                Reject(() => DeploymentState.RequireCompatibleUpdate(installation, next));
+                next = Copy(); next.InstallationId = Guid.NewGuid().ToString("N");
+                Reject(() => DeploymentState.RequireCompatibleUpdate(installation, next));
+            });
+            Check("private PHP environment cannot inherit a store credential or builder cache", () =>
+            {
+                var old = Environment.GetEnvironmentVariable("DB_PASSWORD");
+                try
+                {
+                    Environment.SetEnvironmentVariable("DB_PASSWORD", "synthetic-only");
+                    var start = installation.PhpProcess("artisan", "schedule:run");
+                    Require(!start.Environment.ContainsKey("DB_PASSWORD"));
+                    Require(start.Environment["POS_STANDALONE"] == "1");
+                    Require(start.ArgumentList.Contains(installation.PhpConfig));
+                    Require(start.CreateNoWindow && !start.UseShellExecute);
+                }
+                finally { Environment.SetEnvironmentVariable("DB_PASSWORD", old); }
+            });
+            Check("runtime template exposes public/media only and denies executable uploads", () =>
+            {
+                RuntimeConfiguration.WriteFiles(installation, Path.GetFullPath(Directory.Exists("deployment/windows/config") ? "deployment/windows/config" : "config"));
+                var httpd = File.ReadAllText(installation.HttpdConfig);
+                var php = File.ReadAllText(installation.PhpConfig);
+                Require(!httpd.Contains("{{") && !php.Contains("{{"));
+                Require(httpd.Contains("Listen 127.0.0.1:8443") && httpd.Contains("Require all denied"));
+                Require(httpd.Contains("Alias /storage") && httpd.Contains("phar|cgi"));
+                Require(php.Contains("display_errors=Off") && php.Contains("extension=pdo_mysql"));
+            });
+            Check("unique local CA signs matching TLS leaf without touching Windows trust", () =>
+            {
+                CertificateManager.Ensure(installation, false);
+                using var ca = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificateFromFile(installation.CaPath);
+                using var leaf = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(
+                    Path.Combine(installation.DataRoot, "certificates", "server.crt"), Path.Combine(installation.DataRoot, "certificates", "server.key"));
+                using var chain = new System.Security.Cryptography.X509Certificates.X509Chain();
+                chain.ChainPolicy.TrustMode = System.Security.Cryptography.X509Certificates.X509ChainTrustMode.CustomRootTrust;
+                chain.ChainPolicy.CustomTrustStore.Add(ca);
+                chain.ChainPolicy.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
+                Require(chain.Build(leaf));
+                Require(leaf.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.DnsName, false) == "localhost");
+                Require(leaf.HasPrivateKey && ca.Subject.Contains(installation.InstallationId));
+                var before = File.ReadAllBytes(installation.CaPath);
+                CertificateManager.Ensure(installation, false);
+                Require(before.SequenceEqual(File.ReadAllBytes(installation.CaPath)));
+            });
             Check("wizard input requires HTTPS, distinct accounts and a strong owner password", () =>
             {
                 var request = new SetupRequest { Origin = "http://pos.test", Database = "mysql" };

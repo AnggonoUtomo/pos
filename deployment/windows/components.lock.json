@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "distributionStatus": "BLOCKED_IMPLEMENTATION",
+  "distributionStatus": "PRIVATE_CANDIDATE_CLEAN_WINDOWS_QA_PENDING",
   "target": "win-x64",
   "candidateOS": "Windows 11 x64; QA dan lifecycle edisi wajib sebelum rilis",
   "buildTools": {
@@ -16,21 +16,28 @@
     }
   },
   "requiredRuntimeComponents": [
-    { "id": "apache", "family": "2.4 x64", "status": "PENDING_PIN", "source": "https://www.apachelounge.com/download/", "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0" },
-    { "id": "php", "family": "8.4 x64 Thread Safe", "status": "PENDING_PIN_ABI", "source": "https://windows.php.net/download/", "licenseUrl": "https://www.php.net/license/" },
-    { "id": "vc-redist", "family": "x64 compatible Apache/PHP", "status": "PENDING_PIN", "source": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist", "licenseUrl": "https://visualstudio.microsoft.com/license-terms/" },
-    { "id": "webview2", "family": "Evergreen offline x64", "status": "PENDING_PIN_LICENSE", "source": "https://developer.microsoft.com/en-us/microsoft-edge/webview2/", "licenseReviewSource": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution" },
-    { "id": "inno-setup", "family": "6", "status": "PENDING_PIN", "source": "https://jrsoftware.org/isdl.php", "licenseUrl": "https://jrsoftware.org/files/is/license.txt" }
+    { "id": "apache", "family": "2.4.71 VS18 x64", "status": "PINNED", "source": "https://www.apachelounge.com/download/", "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0" },
+    { "id": "php", "family": "8.4.28 VS17 x64 Thread Safe", "status": "PINNED", "source": "https://windows.php.net/download/", "licenseUrl": "https://www.php.net/license/" },
+    { "id": "vc-redist", "family": "14.52.37029 x64", "status": "PINNED_PRIVATE_CANDIDATE", "source": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist", "licenseUrl": "https://visualstudio.microsoft.com/license-terms/" },
+    { "id": "webview2", "family": "Evergreen offline x64", "status": "PINNED_PRIVATE_CANDIDATE", "source": "https://developer.microsoft.com/en-us/microsoft-edge/webview2/", "licenseReviewSource": "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution" },
+    { "id": "inno-setup", "family": "6.7.4 portable build-only", "status": "PINNED", "source": "https://jrsoftware.org/isdl.php", "licenseUrl": "https://jrsoftware.org/files/is/license.txt" }
+  ],
+  "vendorPins": [
+    { "id": "php", "file": "php-8.4.28-Win32-vs17-x64.zip", "url": "https://downloads.php.net/~windows/releases/php-8.4.28-Win32-vs17-x64.zip", "sha256": "59ccaa095d0f0c3fbb9f7e2bfd86713ebac032d5783cc22bc8934e2285629999", "publisher": null },
+    { "id": "apache", "file": "httpd-2.4.71-261112-Win64-VS18.zip", "url": "https://www.apachelounge.com/download/VS18/binaries/httpd-2.4.71-261112-Win64-VS18.zip", "sha256": "44961a929dff16b767b3adbcea55760a942a00239b2891dc55806be34029e1fc", "publisher": null },
+    { "id": "vc-redist", "file": "VC_redist.x64.exe", "url": "https://download.visualstudio.microsoft.com/download/pr/78d061c5-9ef3-42ab-98ed-3309d1095dc4/9C02C9ED120F671B900E6B9471D890E3B2414117A7E53F4AE2E855466FA2B7C9/VC_redist.x64.exe", "sha256": "9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9", "publisher": "Microsoft Corporation" },
+    { "id": "webview2", "file": "WebView2RuntimeInstallerX64.exe", "url": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/58f85fae-b5f5-4443-9b8d-6d4cf627d6f6/MicrosoftEdgeWebView2RuntimeInstallerX64.exe", "sha256": "45769d66809a9652050f8a91ab5329881b65cc4123fe7c733841deefbef91bf6", "publisher": "Microsoft Corporation" },
+    { "id": "inno-setup", "file": "innosetup-6.7.4.exe", "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe", "sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c", "publisher": "Pyrsys" }
   ],
   "requiredExternalComponents": [
     { "id": "mysql", "family": "8.4 LTS x64", "status": "MANUAL_PREREQUISITE", "bundled": false, "source": "https://dev.mysql.com/downloads/mysql/", "requiredTools": ["mysql", "mysqldump"], "managedBy": "deployment-admin", "validationStatus": "SOURCE_IMPLEMENTED_MYSQL84_QA_PENDING" }
   ],
   "notes": [
-    "Manifest parsial internal; bukan lock vendor lengkap yang siap didistribusikan.",
+    "Pin komponen untuk kandidat installer privat; QA Windows bersih, code signing dan review hak distribusi final tetap gate rilis klien.",
     "Tidak ada hash kosong/placeholder yang dianggap lolos verifikasi.",
     "Inno LICENSE mengizinkan commercial use dengan ketentuan; permintaan pembelian di situs bukan bukti kewajiban membeli. Belum ada pembelian.",
     "Revisi user 23 November 2026: MySQL/mysql/mysqldump dipasang manual admin, tidak diunduh atau dibundel. Pengajuan Oracle dihentikan sebelum dikirim.",
-    "Installer penuh belum diimplementasikan. Source validasi koneksi/DB kosong/grant/alat backup tersedia 29 November 2026; QA MySQL 8.4/Windows bersih pending. Pengecualian MySQL bukan kelulusan rilis atau izin semua vendor bundled.",
+    "Installer penuh dibangun privat. Validasi koneksi/DB kosong/grant/alat backup tersedia; QA MySQL 8.4/Windows bersih pending. Pengecualian MySQL bukan kelulusan rilis atau izin semua vendor bundled.",
     "Tidak memasukkan driver printer privat atau installer QZ sebelum opsi dan pin distribusinya diverifikasi."
   ]
 }
