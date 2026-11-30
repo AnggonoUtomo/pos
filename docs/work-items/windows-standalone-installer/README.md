@@ -28,8 +28,12 @@ SCM/reboot/LAN/perangkat fisik tetap membutuhkan lingkungan penerimaan.
 Eksekusi penerimaan diminta user pada 30 November 2026. Pemeriksaan kesiapan
 aktual menemukan RAM host belum cukup untuk clone dan kandidat masih NotSigned.
 User memilih clone setelah RAM cukup, lalu menetapkan installer **tanpa signing**
-dan tanpa perubahan aplikasi. Tidak mem-boot VM asal/clone atau memasang
-POS pada host. Status dan bukti mengikuti [checklist](tasks.md#eksekusi-penerimaan-lanjutan).
+dan tanpa perubahan aplikasi. User kemudian mengizinkan percobaan RAM terbatas:
+clone baru berhasil dibuat, disk/konfigurasi asal tetap cocok, tetapi probe
+boot belum menghasilkan layar Windows (`0x0`). Clone dimatikan dan mapping
+share global dipulihkan; installer belum dijalankan. Tidak mem-boot VM asal
+atau memasang POS pada host. Status dan bukti mengikuti
+[checklist](tasks.md#eksekusi-penerimaan-lanjutan).
 
 ## Owner Dan Lokasi
 

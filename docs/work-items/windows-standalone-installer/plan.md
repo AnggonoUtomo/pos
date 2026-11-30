@@ -31,6 +31,11 @@ upgrade schema, fitur bisnis baru atau pemasangan standalone pada PC toko.
    mensyaratkan minimal [RAM 4 GB](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements).
    Jangan menutup VS Code/aplikasi atau layanan toko, mem-boot VM asal, menurunkan
    guest ke bawah minimum atau melanjutkan clone parsial lama secara paksa.
+   Revisi izin 30 November 2026: setelah RAM aktual sekitar 3,98 GB dan tidak
+   ada aplikasi lain yang dapat ditutup, user menyetujui satu percobaan guest
+   4 GB meskipun di bawah target kehati-hatian 4,5 GB. Tidak menutup VS Code
+   atau layanan toko; hentikan percobaan jika resource/VirtualBox bermasalah.
+   Ini bukan penurunan minimum RAM Windows 11 atau bukti QA lulus.
 3. Saat prasyarat siap, buat clone baru dengan path unik; fingerprint asal,
    matikan NIC/share pada clone sebelum boot dan buktikan baseline guest bersih.
    Mapping share global existing tidak boleh dibiarkan terpapar. Izin lama OFF

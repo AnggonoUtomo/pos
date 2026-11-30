@@ -56,10 +56,13 @@ Status berikut adalah hasil pemeriksaan aktual, bukan install yang disimulasikan
   pada PATH/lokasi Windows SDK standar. Ini tidak menilai token/cloud/PFX eksternal.
 - [x] Periksa tidak ada service PosStandaloneWeb/PosStandaloneScheduler terpasang
   pada host. Installer, service, trust, firewall, database dan cache toko tidak diubah.
-- [ ] RAM mencukupi, lalu buat clone terisolasi baru sesuai konfirmasi user.
+- [x] Buat clone baru dengan pengecualian RAM yang disetujui user.
+  - Revisi izin 30 November: user mengizinkan satu percobaan VM 4 GB pada RAM
+    host tersedia sekitar 3,98 GB; tidak mematikan VS Code/layanan toko.
   - Acceptance: minimal guest 4 GB, host masih memiliki headroom; fingerprint
     asal tetap, tidak reuse disk parsial dan tidak boot sebelum isolasi terbukti.
-  - Verification: RAM/status/konfigurasi dan bukti clone; **BLOCKED_RESOURCE** saat cek ini.
+  - Verification: **PASS** penyiapan clone, bukan boot Windows/installer;
+    hasil percobaan aktual dicatat di bawah.
 - [ ] Sahkan baseline Windows bersih dan prasyarat MySQL 8.4 di guest.
   - Verification: pemeriksaan dalam guest, bukan metadata VirtualBox; **NOT_RUN**.
 - [ ] Jalankan install, lifecycle/restore dan LAN sesuai PLAN penerimaan.
@@ -74,6 +77,44 @@ Hasil readiness disimpan terpisah di `verification/acceptance-readiness-*.json`.
 Laporan aktual: `storage/app/private/windows-installer/verification/acceptance-readiness-20261130T012048-bfe1e3c1.json`.
 Gate PHP/native/HTTPS yang source-nya sama tidak diulang. Belum ada alasan
 mengubah INSTALL_VERIFIED=false, CLEAN_WINDOWS_PENDING atau LAN pending.
+
+### Percobaan Clone Dan Boot Terbatas, 30 November 2026
+
+- [x] User mengizinkan mencoba VM 4 GB meskipun RAM tersedia di bawah target
+  kehati-hatian 4,5 GB. Saat penyiapan terukur sekitar 4,06 GB tersedia.
+- [x] Full clone current state berhasil, tanpa memakai disk parsial lama:
+  `POS-QA-WS-RTR2-01-20261130T202448`, UUID
+  `727a9fa9-9925-44c0-84fb-c1fbbddb1287`.
+- [x] Konfigurasi dan seluruh disk VM asal cocok SHA256 sebelum/sesudah clone;
+  VM asal tetap poweroff. Clone memakai RAM 4.096 MB, dua CPU, delapan NIC
+  none, USB/clipboard/drag-and-drop/VRDE nonaktif.
+- [x] Percobaan boot headless dilakukan dengan share global dilepas dan
+  ketidakhadiran share pada clone diperiksa sebelum start. VirtualBox berhasil
+  memulai proses VM, tetapi ini bukan bukti Windows berhasil boot.
+- [ ] Baseline Windows di dalam clone: **BLOCKED_ENVIRONMENT**. Screenshot
+  sekitar 30 detik gagal `Unsupported resolution ... 0x0`; log masih menunjukkan
+  fase EFI, belum ada bukti login/desktop Windows. Probe dihentikan setelah
+  kegagalan pengambilan layar, bukan observasi tanpa batas. Log menyebut NEM
+  `Snail execution mode` melalui Hyper-V; belum membuktikan akar masalah atau
+  bahwa RAM habis. Host masih melaporkan sekitar 3,7 GB tersedia saat probe.
+- [x] Clone dimatikan setelah ACPI tidak menyelesaikan shutdown dalam jendela
+  tunggu; tidak menjalankan installer atau mengubah Windows/Hyper-V host.
+- [x] Share global `RTR2` dipulihkan dengan atribut semula. Command restore
+  menolak path lama `G:\RTR2` karena foldernya tidak ada. Setelah seluruh proses
+  VirtualBox berhenti, metadata global dibackup lalu hanya node mapping tersebut
+  dikembalikan; `showvminfo` memverifikasi mapping terbaca lagi. Tidak membuat
+  folder di drive G, mengubah mapping ke lokasi lain, atau membuang registrasi clone.
+- [x] Pemeriksaan akhir: tidak ada VM berjalan; asal dan clone poweroff;
+  konfigurasi asal tetap cocok. Tidak memasang service/trust/firewall/runtime,
+  mengubah aplikasi/DB toko, atau membangun ulang EXE.
+- [ ] MySQL 8.4 guest, install POS, WebView2, lifecycle/reboot/restore dan LAN:
+  **NOT_RUN**, tetap menunggu guest Windows yang dapat dipakai.
+
+Bukti privat: `verification/clone-20261130T202448.json`,
+`verification/POS-QA-WS-RTR2-01-20261130T202448-boot.json`, dan log clone di
+`vms-20261130T202448/`. Jangan mem-boot clone manual selama mapping global
+masih aktif; isolasi share wajib diperiksa ulang. Tidak mengulang boot atau
+mengubah fitur virtualisasi/keamanan host secara otomatis.
 
 ### Artefak Build
 
