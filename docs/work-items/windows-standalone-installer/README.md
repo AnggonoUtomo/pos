@@ -29,11 +29,21 @@ Eksekusi penerimaan diminta user pada 30 November 2026. Pemeriksaan kesiapan
 aktual menemukan RAM host belum cukup untuk clone dan kandidat masih NotSigned.
 User memilih clone setelah RAM cukup, lalu menetapkan installer **tanpa signing**
 dan tanpa perubahan aplikasi. User kemudian mengizinkan percobaan RAM terbatas:
-clone baru berhasil dibuat, disk/konfigurasi asal tetap cocok, tetapi probe
-boot belum menghasilkan layar Windows (`0x0`). Clone dimatikan dan mapping
-share global dipulihkan; installer belum dijalankan. Tidak mem-boot VM asal
+clone baru berhasil dibuat, disk/konfigurasi asal tetap cocok. Probe awal gagal
+menampilkan layar (`0x0`); perbaikan empat CPU + profil VirtualBox privat kemudian
+berhasil mencapai login Windows. Password lab lama tidak diingat, sehingga user
+memilih pemasangan baru memakai ISO Lite miliknya hanya untuk uji kompatibilitas
+terisolasi, tanpa aktivator. Setup OS baru berjalan; penerimaan Windows resmi,
+instalasi POS dan lifecycle belum disahkan. Tidak mem-boot VM asal
 atau memasang POS pada host. Status dan bukti mengikuti
 [checklist](tasks.md#eksekusi-penerimaan-lanjutan).
+
+Kelanjutan 3 Desember 2026: desktop Windows Lite pada disk QA pertama berhasil
+dibuka. Akun hasil provisioning ternyata tidak memiliki grup lokal sehingga
+elevasi installer terblokir. Disk tersebut disimpan; pemasangan unattended
+dengan admin pada disk QA kosong baru sedang berlangsung. Paket MySQL QA
+sudah terverifikasi checksum dan signature Oracle, tetapi belum dipasang.
+Tidak ada reset/bypass akun, perubahan UAC, atau aktivasi pada PC toko.
 
 ## Owner Dan Lokasi
 

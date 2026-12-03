@@ -60,6 +60,50 @@ aplikasi atau memberi status INSTALL/LAN PASS bila guest belum siap. Status sign
 adalah UNSIGNED_BY_USER_DECISION, bukan signature valid atau blocker menunggu signer.
 Tidak mengklaim QA source otomatis sebagai pengganti penerimaan Windows.
 
+## Perbaikan Lingkungan Penerimaan, 30 November 2026
+
+User meminta akar masalah diperbaiki dan pengerjaan dilanjutkan, bukan hanya
+mengulang gate. Scope berikut hanya clone QA dan tooling privat, bukan host
+Windows toko atau perubahan stack aplikasi:
+
+1. Cocokkan log EFI/NEM dengan
+   [issue VirtualBox #799](https://github.com/VirtualBox/virtualbox/issues/799).
+   Ubah clone dari dua menjadi empat CPU; RAM tetap 4 GB. Tidak menonaktifkan
+   Hyper-V/VBS, mengganti versi VirtualBox global atau mengubah VM asal.
+2. Gunakan `VBOX_USER_HOME` privat yang hanya mendaftarkan clone, tanpa global
+   share. Periksa registry/profile yang benar sebelum boot; konfigurasi default
+   host harus tetap cocok hash. Ini menghindari melepas mapping RTR2 yang basi.
+3. Perbaiki probe: kegagalan screenshot awal bukan bukti boot gagal; beri batas
+   waktu startup yang jelas, tangkap layar/log aktual dan hentikan clone sesudahnya.
+4. Bila guest bisa diakses, periksa OS/prasyarat dan lanjutkan penerimaan installer
+   pada guest. Credential Windows/MySQL tidak ditebak atau diambil dari VM asal.
+   Bila diperlukan, login diserahkan langsung ke pemilik tanpa meminta password di chat.
+
+Hasil awal: empat CPU berhasil mencapai login Windows; password akun lab lama
+kedaluwarsa dan tidak diketahui pemilik. User kemudian menyediakan ISO di
+`D:\Master\OS\W11Lite-June25` dan secara eksplisit memilihnya hanya untuk uji
+kompatibilitas terisolasi, tanpa aktivator. Boleh membuat VM baru dengan disk
+kosong khusus QA, empat CPU/4 GB, NIC/share mati dan akun QA privat. Tidak
+menimpa disk clone/asal, menggunakan aktivator, atau mengklaim media Ghost Spectre
+sebagai Windows Microsoft standar. Varian Compact + Defender dipilih agar
+tidak sengaja memakai varian dengan proteksi yang dihapus. Hasil ini tidak
+menutup penerimaan baseline Windows resmi. MySQL tetap prasyarat manual.
+User juga mengizinkan unduh paket MySQL 8.4 resmi dan pemasangan manual hanya
+di VM QA baru tersebut. Verifikasi checksum/signature Oracle sebelum dipakai;
+tetap dilarang membundelnya ke EXE POS atau mengubah MySQL/OS host toko.
+
+Kelanjutan 3 Desember 2026: image Windows pada disk QA pertama berhasil mencapai
+desktop, tetapi akun `posqa` tidak memiliki keanggotaan grup lokal dan tidak
+dapat menyetujui UAC. Akun Administrator bawaan masih nonaktif. Jangan mengubah
+SAM, mematikan UAC, atau melakukan reset/bypass akun untuk menutup hambatan ini.
+Provisioning diulang hanya pada disk QA kosong baru, memakai AutoLogon
+Administrator dan password privat melalui
+[mekanisme unattended Microsoft](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/enable-and-disable-the-built-in-administrator-account?view=windows-11).
+Disk QA pertama tetap disimpan; VM asal dan profil VirtualBox default tidak
+diubah. Setup klasik dari media Lite dipakai untuk pemasangan lengkap, bukan
+klaim penerimaan Windows resmi. MySQL dan installer POS diuji sesudah admin
+guest benar-benar dapat digunakan.
+
 ## Usulan Komponen
 
 | Komponen | Kandidat | Batas |

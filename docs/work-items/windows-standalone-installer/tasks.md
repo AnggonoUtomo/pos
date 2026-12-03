@@ -116,6 +116,78 @@ Bukti privat: `verification/clone-20261130T202448.json`,
 masih aktif; isolasi share wajib diperiksa ulang. Tidak mengulang boot atau
 mengubah fitur virtualisasi/keamanan host secara otomatis.
 
+### Perbaikan Boot Clone Dan Kelanjutan Penerimaan
+
+- [x] Baca log aktual; temukan laporan upstream VirtualBox #799 yang sesuai
+  dengan versi 7.2.14, EFI/NEM, dua CPU, dan tampilan 0x0.
+- [x] Terapkan empat CPU hanya pada clone; isolasi memakai profil VirtualBox privat.
+  - Acceptance: RAM 4 GB, NIC/share/clipboard mati, registry privat hanya clone,
+    konfigurasi global default dan VM asal tidak berubah.
+  - Verification: periksa profil/konfigurasi, hash default sebelum/sesudah.
+- [x] Jalankan startup bounded dengan screenshot yang tidak gagal prematur.
+  - Acceptance: bukti tampilan aktual; tidak menganggap proses running sebagai
+    Windows berhasil login atau baseline Windows bersih.
+- [ ] Lanjutkan instalasi/lifecycle pada guest bila akses dan prasyarat tersedia.
+  - Acceptance: tidak menebak credential atau memasang runtime pada host toko.
+
+Hasil perbaikan: clone dengan empat CPU berhasil mencapai layar login Windows.
+Enam screenshot berhasil selama observasi 180 detik. Akun lab lama meminta
+penggantian password kedaluwarsa dan pemilik tidak mengingat password; akun
+tidak ditebak/reset. Minimum RAM host yang terukur saat observasi sekitar
+403 MB, lalu kembali sekitar 800 MB. Guest dimatikan setelah probe; hash profil
+VirtualBox default dan konfigurasi asal tetap sama. Ini mitigasi boot yang
+terverifikasi, bukan klaim akar bug hypervisor internal sudah dibuktikan.
+
+Bukti: `verification/boot-recovery-20261130T203940.json`, screenshot `*-6.png`
+menampilkan login. Profil privat: `verification/vbox-profile-20261130T203940/`.
+Tidak melepas/mengubah share global pada percobaan perbaikan ini.
+
+- [x] Siapkan ISO read-only berisi EXE POS, checksum dan panduan; hash EXE cocok
+  kandidat. ISO QA tidak memuat source, credential, backup atau data toko.
+- [x] User memilih ISO Windows Lite miliknya hanya untuk kompatibilitas terisolasi.
+  Identifikasi media sebagai build 26100.4061; pilih Compact + Defender (index 2).
+- [x] Buat VM `POS-QA-LITE-20261130` dengan disk dinamis 64 GB baru, empat CPU,
+  RAM 4 GB, TPM 2, Secure Boot aktif, NIC/share/clipboard nonaktif. Akun QA baru
+  memakai secret privat yang tidak ditampilkan; tidak memakai akun lama.
+- [x] Singkirkan command bypass hardware bawaan template VirtualBox sebelum
+  menghasilkan answer file; tidak menambahkan aktivator atau product key.
+- [x] Jalankan setup Windows dari desktop PE khusus media Lite; pemasangan OS
+  ke disk kosong sudah dimulai. Ini bukan instalasi POS atau Windows resmi PASS.
+- [x] User mengizinkan MySQL resmi dipasang manual hanya di VM QA, bukan host/bundel.
+- [ ] Selesaikan pemasangan Windows dan verifikasi akses desktop guest.
+- [ ] Verifikasi paket MySQL, pasang prasyarat guest, lalu jalankan installer POS.
+
+Setup guest/provenance: `verification/lite-qa-setup-20261130.json`.
+Data/answer file QA privat di `vms-lite-20261130/` memakai ACL terbatas ke user,
+SYSTEM dan administrator. Jangan menyalin folder tersebut ke paket klien.
+
+### Kelanjutan Penerimaan, 3 Desember 2026
+
+- [x] Verifikasi unduhan MySQL QA: 136.339.456 byte, MD5 sesuai vendor,
+  Authenticode Valid dengan publisher Oracle; tidak dijalankan pada host.
+- [x] Siapkan media prasyarat QA terpisah dari EXE POS; MySQL tidak dibundel.
+- [x] Selesaikan penerapan image Windows pada disk QA pertama dan bootloader;
+  desktop serta akun `posqa` benar-benar terbuka. Media tetap Lite terisolasi.
+- [x] Diagnosis penghalang elevasi: `net user posqa` menunjukkan keanggotaan
+  grup lokal kosong, Administrator bawaan nonaktif, dan UAC tidak menyediakan
+  persetujuan admin. Instalasi Guest Additions belum berhasil pada akun ini.
+- [x] Simpan disk QA pertama dan siapkan disk kosong baru dengan provisioning
+  Administrator unattended; tidak mengedit SAM, reset password atau mematikan UAC.
+  - Acceptance: UUID VM QA, delapan NIC none dan tidak ada share diverifikasi;
+    konfigurasi asal/default tetap cocok hash; secret hanya melalui file privat.
+  - Verification: `verification/lite-admin-provisioning-20261203.json`.
+- [x] Mulai setup Windows klasik pada disk baru; pemilihan image/akun otomatis
+  dari answer file privat, tanpa aktivator atau data toko.
+- [ ] Verifikasi desktop admin dan akses Guest Additions pada disk baru.
+- [ ] Pasang MySQL 8.4 manual di guest dan verifikasi schema/akun khusus.
+- [ ] Jalankan EXE POS aktual sampai wizard, pemilik pertama, HTTPS dan WebView2.
+- [ ] Verifikasi lifecycle yang tersedia; catat LAN/Windows resmi secara terpisah.
+
+Input keyboard VM dikirim bertahap dan fokus jendela diperiksa agar command
+tidak terpotong. Helper QA berada di `verification/`, bukan source aplikasi
+atau komponen installer yang dibagikan. Hasil PHP/native/build pada source
+yang sama tetap dipakai kembali; belum mengubah INSTALL_VERIFIED menjadi true.
+
 ### Artefak Build
 
 Artefak privat: `storage/app/private/windows-installer/builds/i-ab32339b4f1d/`.
