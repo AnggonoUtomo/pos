@@ -38,12 +38,13 @@ instalasi POS dan lifecycle belum disahkan. Tidak mem-boot VM asal
 atau memasang POS pada host. Status dan bukti mengikuti
 [checklist](tasks.md#eksekusi-penerimaan-lanjutan).
 
-Kelanjutan 3 Desember 2026: desktop Windows Lite pada disk QA pertama berhasil
-dibuka. Akun hasil provisioning ternyata tidak memiliki grup lokal sehingga
-elevasi installer terblokir. Disk tersebut disimpan; pemasangan unattended
-dengan admin pada disk QA kosong baru sedang berlangsung. Paket MySQL QA
-sudah terverifikasi checksum dan signature Oracle, tetapi belum dipasang.
-Tidak ada reset/bypass akun, perubahan UAC, atau aktivasi pada PC toko.
+Kelanjutan 3 Desember 2026: disk QA pertama disimpan setelah akun provisioning
+tidak memiliki grup lokal. Disk admin baru sudah menyelesaikan OOBE dan login;
+desktop, token administrator serta Guest Additions 7.2.14 terverifikasi.
+Seluruh payload QA cocok SHA256. Binary MySQL sudah dipasang dan inisialisasi
+data sedang berjalan; schema/akun serta pemasangan POS belum disahkan.
+Titik lanjut aktif berada di awal [checklist](tasks.md). Tidak ada reset/bypass
+akun, perubahan UAC, atau aktivasi pada PC toko.
 
 ## Owner Dan Lokasi
 

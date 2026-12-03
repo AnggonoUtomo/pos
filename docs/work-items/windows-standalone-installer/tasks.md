@@ -2,6 +2,37 @@
 
 ## Status
 
+### Titik Lanjut Aktif, 3 Desember 2026
+
+- Kandidat EXE tetap `output/POS-Setup-f0b2b44162c8-win-x64.exe` pada build
+  `i-ab32339b4f1d`; jangan rebuild atau mengulang gate source yang tidak berubah.
+- Target hanya VM privat `POS-QA-LITE-20261130`, disk aktif
+  `POS-QA-ADMIN-20261203.vdi`. Disk pertama dan VM asal tetap dipertahankan.
+- Windows pada disk admin sudah mencapai `IMAGE_STATE_COMPLETE`, terverifikasi
+  dari log `Panther/UnattendGC/setupact.log`. Login Administrator dengan
+  credential QA berhasil sampai persiapan profil/first-logon. Jangan memasang
+  ulang OS atau membuat disk baru. Desktop, token admin dan Guest Additions
+  7.2.14 sekarang terverifikasi lewat Guest Control.
+- Boot empat CPU mencapai layar hitam; satu CPU berhasil melanjutkan OOBE/login.
+  Satu CPU hanya diagnosis kompatibilitas, bukan baseline Windows 11 resmi.
+- Save state melaporkan `E_ACCESSDENIED` saat menyimpan konfigurasi, tetapi
+  file `.sav` selesai ditulis. `adoptstate` pada VM yang sama berhasil;
+  resume berhasil tanpa membuat ulang disk atau memasang ulang Windows.
+  Sesudah itu disk sudah berubah: jangan mengadopsi kembali `.sav` lama.
+- Interupsi berikutnya mencatat `WM_ENDSESSION`; VM berhenti saat host shutdown.
+  Kelanjutan pukul 22.48 WIB melakukan boot normal disk existing, bukan restore
+  RAM lama. Login/shell mengarah ke Administrator/`explorer.exe`; hive hanya
+  dibaca dari PE lalu di-unload, tanpa perubahan akun/UAC/SAM.
+- Paket MySQL, VC++, helper dan EXE POS sudah tersalin; seluruh SHA256 cocok
+  dengan host. Binary MySQL sudah terpasang dan direktori data QA terbentuk;
+  schema/akun/service belum disahkan sampai `mysql-ready.json` terverifikasi.
+  EXE POS belum dijalankan. Jangan mengulang persiapan OS atau build.
+  Log aktif: `verification/continuation-current-20261203.log`.
+- NIC/share tetap nonaktif. Tidak ada izin mengubah Hyper-V/VBS atau memasang
+  runtime/service POS pada host. Windows resmi, LAN dan lifecycle belum lulus.
+
+### Ringkasan Kandidat Sebelumnya
+
 30 November 2026: paket EXE offline utuh berhasil dikompilasi. Payload, runtime
 HTTPS fixture dan native gate lulus, tanpa memasang komponen pada PC toko.
 Penerimaan Windows bersih tetap pending karena user mengonfirmasi lingkungan
@@ -178,7 +209,15 @@ SYSTEM dan administrator. Jangan menyalin folder tersebut ke paket klien.
   - Verification: `verification/lite-admin-provisioning-20261203.json`.
 - [x] Mulai setup Windows klasik pada disk baru; pemilihan image/akun otomatis
   dari answer file privat, tanpa aktivator atau data toko.
-- [ ] Verifikasi desktop admin dan akses Guest Additions pada disk baru.
+- [x] Verifikasi desktop admin dan akses Guest Additions pada disk baru.
+  - Verification: login Administrator berhasil; Guest Control memverifikasi
+    hostname POSQA, model VirtualBox dan token administrator. Guest Additions
+    7.2.14 dipasang di guest; service yang awalnya STOPPED berhasil dijalankan.
+- [x] Salin dan cocokkan SHA256 paket QA dan kandidat EXE di guest.
+  - Verification: seluruh lima file cocok. Opsi VirtualBox `--no-replace`
+    semula menolak direktori lalu menghasilkan file kosong; helper kini memakai
+    tujuan file eksplisit, memeriksa existing file sebelum copy dan checksum
+    sesudah copy. Tidak ada paket kosong yang dijalankan.
 - [ ] Pasang MySQL 8.4 manual di guest dan verifikasi schema/akun khusus.
 - [ ] Jalankan EXE POS aktual sampai wizard, pemilik pertama, HTTPS dan WebView2.
 - [ ] Verifikasi lifecycle yang tersedia; catat LAN/Windows resmi secara terpisah.

@@ -104,6 +104,13 @@ diubah. Setup klasik dari media Lite dipakai untuk pemasangan lengkap, bukan
 klaim penerimaan Windows resmi. MySQL dan installer POS diuji sesudah admin
 guest benar-benar dapat digunakan.
 
+Checkpoint berikutnya pada tanggal yang sama: OOBE disk admin, login desktop,
+token administrator dan Guest Additions sudah terverifikasi. Jangan mengulang
+provisioning disk/OS. Payload QA sudah cocok SHA256; pemasangan MySQL sedang
+menyiapkan data guest. Lanjutkan dari status aktif pada `tasks.md`, bukan dari
+percobaan boot lama. Semua hasil ini hanya kompatibilitas media Lite terisolasi,
+bukan penerimaan Windows resmi, LAN, atau installer POS sampai login.
+
 ## Usulan Komponen
 
 | Komponen | Kandidat | Batas |
