@@ -248,7 +248,7 @@ internal sealed class SetupWizard : Form
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "POS"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "POS"),
             8443, 3306,
-            System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.X64 && Environment.OSVersion.Version.Build >= 22000,
+            RuntimeConfiguration.SupportsWindows(Environment.OSVersion.Version, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture),
             new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator),
             servicesKey?.GetSubKeyNames() ?? throw new IOException("Daftar service tidak dapat dibaca; preflight tidak diluluskan."),
             ports, 0));

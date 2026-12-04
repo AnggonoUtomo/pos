@@ -74,8 +74,10 @@ Paket lebih terpadu tetapi lebih besar dan memerlukan patch runtime, supply
 chain, lisensi, ACL dan QA Windows tersendiri. Installer unsigned sesuai
 keputusan pemilik; bukan bukti autentisitas publisher dari tanda tangan digital.
 Satu paket bukan tanpa
-UAC, input akun, atau trust sertifikat tablet. Dukungan Windows 10 dinilai per
-edisi, bukan dijanjikan universal. Lisensi dan Windows disposable adalah gate,
+UAC, input akun, atau trust sertifikat tablet. Target aktif sejak 4 Desember
+2026 adalah Windows 10 x64 1809/build 17763 ke atas dan Windows 11 x64, tanpa
+mengganti .NET/WebView2. Windows 8 tidak dilanjutkan. Dukungan vendor Windows
+10 dinilai per edisi/lifecycle, bukan dijanjikan universal. Lisensi dan Windows disposable adalah gate,
 build/mock saja bukan bukti siap produksi/hardware.
 
 [PLAN](../work-items/windows-standalone-installer/plan.md) memuat sumber primer,

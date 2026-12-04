@@ -1,5 +1,9 @@
 # Kajian Kompatibilitas Windows 8 Standalone
 
+Status terbaru 4 Desember 2026: user menetapkan minimum Windows 10. Usulan
+pengganti komponen di dokumen ini tidak dilanjutkan dan bukan roadmap aktif.
+Gunakan [PLAN aktif Windows 10](plan.md#target-aktif-windows-10-4-desember-2026).
+
 ## Status Dan Kesimpulan
 
 Tanggal: 4 Desember 2026. User menyetujui **kajian pengganti** lapisan desktop,

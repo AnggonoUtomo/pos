@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "distributionStatus": "PRIVATE_CANDIDATE_CLEAN_WINDOWS_QA_PENDING",
   "target": "win-x64",
-  "candidateOS": "Windows 11 x64; QA dan lifecycle edisi wajib sebelum rilis",
+  "candidateOS": "Windows 10 x64 1809/build 17763 atau lebih baru, termasuk Windows 11 x64; QA dan lifecycle edisi wajib sebelum rilis",
   "buildTools": {
     "dotnet": {
       "version": "10.0.404",

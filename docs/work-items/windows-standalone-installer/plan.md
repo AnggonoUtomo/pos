@@ -1,6 +1,33 @@
 # PLAN: Installer POS Windows Standalone
 
-## Revisi Target Windows 8, 4 Desember 2026
+## Target Aktif Windows 10, 4 Desember 2026
+
+User menetapkan minimum Windows 10, menggantikan permintaan Windows 8.
+Rencana penggantian desktop/deployment untuk Windows 8 tidak dilanjutkan.
+.NET self-contained, WebView2, PHP/Apache dan MySQL manual tetap dipertahankan;
+tidak ada perubahan modul, schema atau data toko.
+
+Baseline paket: Windows 10 x64 versi 1809 (build 17763) atau lebih baru,
+termasuk Windows 11 x64. Ini batas produk, bukan janji dukungan seluruh edisi
+Windows dari vendor. Dukungan .NET pada Windows 10 mengikuti edisi/lifecycle
+[Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
+Windows 8/8.1, Windows x86 dan ARM64 bukan sasaran paket ini.
+
+Urutan implementasi yang disetujui melalui perubahan target user:
+
+1. Tambahkan regresi batas versi/arsitektur pada harness native.
+2. Selaraskan guard Inno, wizard, pemasangan native dan metadata; gunakan satu
+   pemeriksaan OS native agar batas wizard dan installer tidak berbeda lagi.
+3. Commit source, lalu build EXE privat baru dengan SDK/vendor pin existing.
+   Reuse vendor/frontend aplikasi yang tidak berubah dan sudah diverifikasi;
+   jalankan hanya gate native, payload dan runtime HTTPS yang terdampak.
+4. Jalankan preflight read-only pada host Windows 10. Jangan memasang service,
+   sertifikat, firewall atau POS pada host. Catat kandidat baru terpisah dari
+   bukti lifecycle kandidat lama pada VM Windows 11 Lite.
+5. Uji lifecycle instalasi Windows 10 bersih tetap pending bila VM belum ada;
+   build/preflight tidak disamakan dengan kelulusan instalasi OS minimum.
+
+## Kajian Windows 8 Yang Tidak Dilanjutkan
 
 User meminta minimum Windows 8 dan mengonfirmasi seluruh paket server,
 database serta kasir berjalan standalone pada satu PC, bukan klien LAN saja.
@@ -181,7 +208,8 @@ service wrapper pihak ketiga, atau driver printer semua merek.
 ## Gate Keputusan Sebelum Implementasi
 
 1. Terima/revisi komponen dan [ADR-022](../../decisions/ADR-022-INSTALLER-WINDOWS-STANDALONE-WEBVIEW2.md).
-2. Windows 11 x64 kandidat utama. Windows 10 dinilai per edisi/lifecycle dan
+2. Windows 10 x64 1809/build 17763 ke atas dan Windows 11 x64 menjadi target.
+   Windows 10 dinilai per edisi/lifecycle dan
    dukungan seluruh runtime, bukan berdasarkan berjalan di PC developer.
    OS yang tidak memenuhi kebijakan dukungan menjadi blocker rilis untuk OS itu.
 3. Review lisensi redistribusi Apache/PHP, redist, .NET, WebView2, QZ

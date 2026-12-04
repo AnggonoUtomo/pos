@@ -2,11 +2,11 @@
 
 ## Status
 
-Revisi kebutuhan 4 Desember 2026: user meminta minimum Windows 8 untuk seluruh
-paket standalone server/database/kasir, bukan sekadar klien LAN. Kandidat
-existing tetap Windows 11 x64; perubahan komponen desktop/runtime memerlukan
-PLAN dan persetujuan. Detail ada pada [revisi PLAN](plan.md#revisi-target-windows-8-4-desember-2026).
-Belum ada janji dukungan Windows 8 atau perubahan executable.
+Keputusan terbaru 4 Desember 2026: minimum Windows 10 untuk paket standalone
+server/database/kasir. Baseline installer Windows 10 x64 1809/build 17763 ke atas
+dan Windows 11 x64; edisi/lifecycle vendor tetap diperiksa sebelum distribusi.
+Windows 8/8.1 tidak dilanjutkan. .NET/WebView2, MySQL manual dan modul POS tetap;
+detail ada pada [PLAN aktif](plan.md#target-aktif-windows-10-4-desember-2026).
 
 Kebutuhan dan PLAN diterima untuk mulai Increment 1, 22 November 2026.
 Distribusi aplikasi tertutup dipilih user. Revisi 23 November 2026: MySQL

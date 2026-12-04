@@ -13,6 +13,15 @@ internal static class InstallationSafetyTests
             var program = Path.Combine(root, "Program Files", "POS");
             var data = Path.Combine(root, "ProgramData", "POS");
             PreflightInput Input() => new(program, data, 8443, 3307, true, true, [], [], 0);
+            Check("Windows 10 1809 and later x64 accepted, legacy builds and other architectures rejected", () =>
+            {
+                foreach (var build in new[] { 17763, 19045, 22000, 26100 })
+                    Require(RuntimeConfiguration.SupportsWindows(new Version(10, 0, build), System.Runtime.InteropServices.Architecture.X64));
+                foreach (var version in new[] { new Version(6, 2, 9200), new Version(6, 3, 9600), new Version(10, 0, 10240), new Version(10, 0, 17762) })
+                    Require(!RuntimeConfiguration.SupportsWindows(version, System.Runtime.InteropServices.Architecture.X64));
+                foreach (var architecture in new[] { System.Runtime.InteropServices.Architecture.X86, System.Runtime.InteropServices.Architecture.Arm64 })
+                    Require(!RuntimeConfiguration.SupportsWindows(new Version(10, 0, 26100), architecture));
+            });
             Check("empty paths accepted without creating them", () =>
             {
                 Require(RuntimeConfiguration.Check(Input()).Count == 0);

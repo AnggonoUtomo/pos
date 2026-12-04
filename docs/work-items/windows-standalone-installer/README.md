@@ -2,11 +2,12 @@
 
 ## Status
 
-Target baru 4 Desember 2026 adalah Windows 8 standalone penuh. User menyetujui
-kajian pengganti desktop/deployment; [hasil kajian](KAJIAN-WINDOWS-8.md) sudah
-tersedia. Kandidat native/browser masih bersyarat; CRT/MySQL dan runtime OS
-minimum belum terbukti. EXE existing tetap Windows 11 x64, bukan installer
-Windows 8 yang sudah diperbaiki. Source aplikasi/runtime belum diubah.
+Target aktif 4 Desember 2026: minimum Windows 10 x64 versi 1809/build 17763
+dan Windows 11 x64. Permintaan Windows 8 dibatalkan user; penggantian lapisan
+desktop/deployment tidak dilanjutkan. .NET/WebView2 dan modul POS dipertahankan.
+[Kajian Windows 8](KAJIAN-WINDOWS-8.md) bukan acuan implementasi aktif.
+Kandidat baru memerlukan build/guard yang selaras; lifecycle Windows 10 bersih
+tidak dianggap lulus berdasarkan hasil kandidat lama pada VM Windows 11 Lite.
 
 Disetujui untuk mulai Increment 1, 22 November 2026. Build privat/staging dan
 preflight dikerjakan; bukan izin deployment pada PC toko. Revisi user

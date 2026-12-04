@@ -127,8 +127,8 @@ internal static class RuntimeDeployment
     internal static async Task InstallAsync(SetupRequest request, string programRoot, RuntimeOptions options)
     {
         RequireAdministrator();
-        if (System.Runtime.InteropServices.RuntimeInformation.OSArchitecture != System.Runtime.InteropServices.Architecture.X64 || Environment.OSVersion.Version.Build < 22000)
-            throw new InvalidDataException("Installer ini memerlukan Windows 11 x64 yang didukung.");
+        if (!RuntimeConfiguration.SupportsWindows(Environment.OSVersion.Version, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture))
+            throw new InvalidDataException("Installer memerlukan Windows 10 x64 versi 1809 (build 17763) atau lebih baru, termasuk Windows 11 x64.");
         if (!options.TrustCa) throw new InvalidDataException("Trust CA lokal diperlukan untuk HTTPS desktop. Pilih opsi trust secara eksplisit.");
         var existing = Existing(programRoot);
         var resumeFile = Path.Combine(request.DataPath, "config", "installation.json");

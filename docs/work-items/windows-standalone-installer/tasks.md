@@ -2,7 +2,31 @@
 
 ## Status
 
-### Target Baru: Standalone Windows 8
+### Target Aktif: Windows 10 x64, 4 Desember 2026
+
+- [x] Tetapkan minimum Windows 10 dan hentikan penggantian komponen Windows 8.
+  - Acceptance: batas paket Windows 10 x64 1809/build 17763 ke atas dan Windows
+    11 x64; .NET/WebView2 serta modul POS tetap dipertahankan.
+  - Verification: instruksi terbaru user dan PLAN aktif.
+- [x] Increment 1: selaraskan pemeriksaan OS installer dan wizard.
+  - Acceptance: Windows 10/11 x64 diterima; OS/build lama, x86 dan ARM64 ditolak;
+    Inno, guard pemasangan dan preflight memakai batas yang konsisten.
+  - Verification: regresi batas versi/arsitektur native dan diff check.
+  - Hasil: regresi baru mereproduksi penolakan Windows 10 sebelum perbaikan;
+    harness `dotnet run --project deployment/windows/tests/Pos.Deployment.Tests`
+    kemudian PASS 58 kasus. `git diff --check` PASS. Tidak mengubah OS/database.
+- [ ] Increment 2: bangun kandidat EXE privat baru dari source tersimpan.
+  - Acceptance: vendor pin tetap; source aplikasi/schema/frontend tidak berubah;
+    checksum dan lokasi EXE dicatat; tidak memasang POS pada PC toko.
+  - Verification: harness native, payload hash, fixture HTTPS dan compiler.
+- [ ] Increment 3: verifikasi OS minimum secara bertahap tanpa QA modul berulang.
+  - Acceptance: preflight host read-only tidak lagi menolak Windows 10; lifecycle
+    instalasi Windows 10 bersih tetap terpisah dan tidak diwarisi dari VM Lite.
+  - Verification: output preflight dan bukti instalasi bila lingkungan tersedia.
+
+### Kajian Windows 8: Tidak Dilanjutkan
+
+Checklist kajian berikut adalah catatan target sebelumnya, bukan pekerjaan aktif.
 
 - [x] Izin kajian pengganti lapisan desktop/setup/service diterima.
   - Acceptance: Laravel/React/MySQL/modul dan data POS dipertahankan; komponen

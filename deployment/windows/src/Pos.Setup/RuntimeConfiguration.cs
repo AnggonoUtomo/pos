@@ -7,6 +7,9 @@ public static class RuntimeConfiguration
 {
     public static readonly string[] ServiceNames = ["PosStandaloneWeb", "PosStandaloneScheduler"];
 
+    public static bool SupportsWindows(Version version, System.Runtime.InteropServices.Architecture architecture) =>
+        architecture == System.Runtime.InteropServices.Architecture.X64 && version >= new Version(10, 0, 17763);
+
     public static void WriteFiles(DeploymentState state, string templates)
     {
         state.Validate();
@@ -41,7 +44,7 @@ public static class RuntimeConfiguration
     public static List<string> Check(PreflightInput input)
     {
         var errors = new List<string>();
-        if (!input.IsSupportedWindows) errors.Add("Target rilis awal hanya Windows 11 x64; OS ini belum didukung.");
+        if (!input.IsSupportedWindows) errors.Add("Installer memerlukan Windows 10 x64 versi 1809 (build 17763) atau lebih baru, termasuk Windows 11 x64.");
         if (!input.IsAdministrator) errors.Add("Instalasi penuh nantinya memerlukan persetujuan administrator (UAC).");
         if (input.HttpsPort is < 1024 or > 65535 || input.DatabasePort is < 1024 or > 65535 || input.HttpsPort == input.DatabasePort)
             errors.Add("Pilih dua port berbeda dalam rentang 1024-65535.");

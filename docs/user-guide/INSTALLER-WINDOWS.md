@@ -2,12 +2,20 @@
 
 ## Status Saat Ini
 
+Minimum paket baru: **Windows 10 x64 versi 1809 (build 17763)** atau lebih baru,
+termasuk Windows 11 x64. Windows 8/8.1, Windows 32-bit dan ARM64 tidak termasuk.
+Gunakan Windows yang masih menerima pembaruan keamanan; dukungan resmi .NET
+pada Windows 10 terbatas menurut edisi/lifecycle
+[Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
+Build/preflight Windows 10 bukan bukti seluruh lifecycle instalasi sudah lulus.
+
 Paket EXE offline lengkap tersedia sebagai kandidat privat untuk penerimaan.
 Di dalamnya ada desktop WebView2, Apache/PHP, .NET self-contained dan installer
-runtime Microsoft. Uji kompatibilitas 4 Desember 2026 pada VM Lite sudah lulus:
+runtime Microsoft. Uji kandidat sebelumnya pada 4 Desember 2026 di VM Windows
+11 Lite sudah lulus (bukan pengesahan kandidat baru atau Windows 10 bersih):
 setup MySQL 8.4 manual, login WebView2 non-admin, reboot/startup otomatis,
 backup/restore SQL, update/repair schema sama, dan uninstall dengan retensi data.
-**Belum disahkan sebagai rilis produksi klien**: Windows 11 resmi, klien LAN,
+**Belum disahkan sebagai rilis produksi klien**: Windows 10/11 resmi, klien LAN,
 backup pada jam pilihan, full recovery config/key/media dan perangkat fisik
 belum disahkan. Bukti rinci ada pada
 [checklist installer](../work-items/windows-standalone-installer/tasks.md).

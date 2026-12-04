@@ -8,6 +8,10 @@ Scheduler opsional, backup sebelum update, repair dan uninstall tanpa hapus data
 Statusnya **kandidat privat, belum disahkan pada Windows bersih**. Tidak
 menjalankan pemasangan service/trust/firewall/runtime pada PC toko sebagai QA.
 
+Target aktif: Windows 10 x64 versi 1809/build 17763 atau lebih baru, termasuk
+Windows 11 x64. Windows 8/8.1 tidak dilanjutkan; .NET/WebView2 tetap.
+Guard paket bukan bukti semua edisi Windows memiliki dukungan vendor aktif.
+
 Revisi user 23 November 2026: MySQL beserta mysql/mysqldump dipasang manual
 oleh admin, tidak dibundel atau dikelola installer. Pengajuan Oracle dihentikan
 sebelum dikirim. Manifest membedakan vendor bundled dari prasyarat eksternal.
@@ -123,7 +127,8 @@ exit `0` berarti pemeriksaan awal lulus, `2` konflik/prasyarat belum terpenuhi,
 Port DB yang terpakai bukan konflik, karena MySQL dikelola admin. Preflight
 ini tidak menguji koneksi/hak database atau ketersediaan alat backup;
 output CLI menyatakan `databaseConnectionVerified=false`.
-Windows 11 x64 adalah kandidat; lifecycle edisi dan QA OS bersih tetap wajib.
+Windows 10 x64 1809/build 17763 ke atas dan Windows 11 x64 adalah target;
+lifecycle edisi dan QA OS bersih tetap wajib.
 Helper `Pos.Setup.exe` tanpa argumen membuka pemeriksaan PC dan tab **Database dan pemilik**.
 Tab kedua kini dapat memeriksa MySQL 8.4/alat manual/dua akun dengan grant
 minimum serta menginisialisasi database kosong dari payload terverifikasi.
