@@ -28,6 +28,7 @@ export default {
         },
     ],
     notes: [
+        'Menu sidebar hanya menampilkan halaman yang diizinkan untuk akun Anda. Gunakan scrollbar tipis untuk menelusuri menu yang panjang, termasuk saat sidebar diringkas.',
         'Arus pembayaran bukan saldo rekening atau laba. Nilai persediaan adalah posisi terkini.',
         'Ringkasan toko memerlukan izin laporan. Kasir hanya melihat penjualan miliknya kecuali diberi izin melihat semua.',
     ],

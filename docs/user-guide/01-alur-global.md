@@ -33,6 +33,10 @@ sesuai; bukan mengganti angka transaksi lama.
 7. Atur tema melalui **Tema** jika diperlukan; perubahan warna bukan perubahan data.
 8. Keluar melalui menu pengguna ketika selesai atau berganti petugas.
 
+Menu sidebar yang tidak diizinkan untuk akun Anda tidak ditampilkan. Jika perlu
+akses tambahan, hubungi administrator. Daftar menu yang panjang dapat digulir
+melalui scrollbar tipis, baik saat sidebar terbuka maupun diringkas menjadi ikon.
+
 Jika ada peringatan sertifikat, jangan melewatinya. Minta administrator
 memeriksa alamat dan sertifikat. Alamat server pada tablet perlu disiapkan
 administrator; mengetik pos.test saja belum menjamin perangkat dapat terhubung.

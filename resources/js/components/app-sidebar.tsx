@@ -273,7 +273,7 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent ref={contentRef} className="scrollbar-none gap-3 pb-5 group-data-[collapsible=icon]:overflow-auto">
+            <SidebarContent ref={contentRef} className="gap-3 pb-5 group-data-[collapsible=icon]:overflow-auto">
                 <NavMain groups={groups} />
             </SidebarContent>
         </Sidebar>

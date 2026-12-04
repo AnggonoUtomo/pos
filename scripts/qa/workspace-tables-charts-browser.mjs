@@ -44,7 +44,16 @@ try {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: body overflow`);
         await page.screenshot({ path: path.join(artifacts, `${name}.png`), fullPage: true, animations: 'disabled' });
     };
-    if (process.env.QA_ITEM_CLASSIFICATIONS === '1') {
+    if (process.env.QA_SIDEBAR_NAVIGATION === '1') {
+        if (process.env.QA_DEVTOOLS_ENTRY) {
+            const { auditDevtoolsSmoke } = await import('./audit-log-devtools-smoke.mjs');
+            try { checks.push(await auditDevtoolsSmoke({ url, password, artifacts, entry: process.env.QA_DEVTOOLS_ENTRY,
+                pagePath: '/inventory/units', heading: 'Satuan', screenshot: 'sidebar-mcp.png' })); }
+            catch (error) { checks.push(`Chrome DevTools MCP BLOCKED: ${error.message}; fallback Chrome/Playwright.`); }
+        }
+        const { checkSidebarNavigation } = await import('./sidebar-navigation-checks.mjs');
+        await checkSidebarNavigation({ page, browser, password, url, shot, checks, artifacts });
+    } else if (process.env.QA_ITEM_CLASSIFICATIONS === '1') {
         if (process.env.QA_DEVTOOLS_ENTRY) {
             const { auditDevtoolsSmoke } = await import('./audit-log-devtools-smoke.mjs');
             try { checks.push(await auditDevtoolsSmoke({ url, password, artifacts, entry: process.env.QA_DEVTOOLS_ENTRY,

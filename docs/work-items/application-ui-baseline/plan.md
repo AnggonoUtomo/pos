@@ -9,6 +9,12 @@ direview dan disetujui user.
 
 ## Increment
 
+Koreksi disetujui user 4 Desember 2026: tampilkan scrollbar sidebar tipis
+mengikuti gaya global; sembunyikan menu tanpa permission dan grup kosong.
+Pertahankan tooltip, posisi scroll, status coming-soon serta backend authority.
+Scope hanya shell bersama, panduan dan regresi navigasi; tanpa perubahan role,
+database, transaksi atau installer. Verifikasi terfokus lalu commit save point.
+
 | No | Status | Nama | Perubahan | Acceptance | Verifikasi |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Passed | Audit UI starterkit | Inventarisasi layout, komponen shadcn/ui, route, permission hook, dan kebutuhan Sonner | Target file dan route jelas sebelum coding | `rg`; `php artisan route:list --except-vendor`; `npm list sonner --depth=0` |

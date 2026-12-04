@@ -1,5 +1,40 @@
 # Tasks: Application UI Baseline
 
+## Koreksi Sidebar, 4 Desember 2026
+
+- [x] Baca aturan project dan petakan komponen sidebar/permission bersama.
+- [x] Scope sesuai masukan user: scrollbar tipis dan menu tanpa akses hidden;
+  backend, role database, transaksi serta installer tidak berubah.
+- [x] Increment koreksi: tampilkan scrollbar tipis dan filter menu/grup.
+  - Acceptance: hanya menu berizin tampil; permission tunggal/alternatif dan
+    super-system tetap benar, grup kosong hilang, scroll/tooltip tetap bekerja.
+  - Verification: regresi render NavMain, lint, typecheck, build dan browser
+    desktop/tablet expanded/collapsed; tanpa mengulang QA transaksi.
+- [x] Perbarui panduan dan catat hasil verifikasi, lalu commit.
+
+Hasil koreksi:
+
+- Regresi `node scripts/qa/sidebar-navigation.mjs`: FAIL sebelum perbaikan,
+  PASS sesudahnya untuk permission tunggal/alternatif, grup kosong, pencabutan
+  akses, super-system dan coming-soon. Menu coming-soon tetap disabled;
+  menu yang ditolak permission tidak dirender.
+- ESLint tiga file TSX/guide yang berubah, `npx tsc --noEmit`, `npm run build`
+  (2.975 module), `node scripts/qa/page-guides.mjs` (34 halaman) dan
+  `git diff --check`: PASS. Tidak ada perubahan schema/backend.
+- Discovery Chrome DevTools MCP: namespace tidak tersedia; executable existing
+  dari `bin.chrome-devtools-mcp` dicoba via stdio terisolasi, tetapi `new_page`
+  gagal. Status MCP **BLOCKED**, tidak disamakan dengan PASS.
+- Fallback Chrome/Playwright existing: PASS pada desktop 1440x768 dan tablet
+  1024x768; scrollbar thin, scroll expanded/collapsed, retensi posisi setelah
+  navigasi Inertia, tooltip, super-system, kasir dan akun tanpa permission.
+  URL inventory yang ditolak tetap HTTP 403. Tidak ada error JavaScript.
+- Bukti screenshot/report: direktori ignored
+  `storage/framework/testing/mvp-browser-8e1576531eeb0e50/visual-report.json`.
+  Fixture SQLite/cache terisolasi dan fingerprint ledger tetap; tidak memakai
+  akun atau database toko. Browser/server QA ditutup pada finally.
+- Panduan Dasbor in-app dan `docs/user-guide/01-alur-global.md` diperbarui.
+  Installer existing tidak dibangun ulang; tidak mengubah service/runtime OS.
+
 ## Sebelum Mulai
 
 - [x] `AGENTS.md` dibaca.
