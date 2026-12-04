@@ -2,7 +2,30 @@
 
 ## Status
 
-### Titik Lanjut Aktif, 3 Desember 2026
+### Titik Lanjut Aktif, 4 Desember 2026
+
+- **PASS aktual pada VM Lite terisolasi**: MySQL 8.4.13 manual, pemasangan
+  payload EXE, WebView2 158.0.4370.45, wizard database/pemilik, migrasi,
+  HTTPS terpercaya, server dan Laravel Scheduler. `RuntimeReady=true`.
+- Login pemilik melalui aplikasi WebView2 berhasil sampai Dasbor Operasional.
+  Menutup aplikasi kasir mempertahankan kedua service dalam status `Running`.
+  Tombol Backup sekarang pada Pengelola Server berhasil menghasilkan SQL
+  143.129 byte di `C:\ProgramData\POS\backups`.
+- Bukti privat: `verification/acceptance-core-20261204.json`,
+  `webview2-owner-login-20261204.png`, `manual-backup-success-20261204.png`.
+  Lokasi relatif terhadap `storage/app/private/windows-installer/`.
+- Kelanjutan memakai boot normal disk existing. Setup sebelumnya belum membuat
+  data. Guard integritas menemukan satu file `resources/js/pages/dashboard.tsx`
+  berbeda checksum dari 7.890 file; file rusak disimpan sebagai bukti privat,
+  lalu dipulihkan dari payload build asli yang cocok manifest. Setup sesudahnya
+  lulus tanpa mengubah source/manifest atau melewati pemeriksaan checksum.
+  Penyebab kerusakan file belum dipastikan; jangan menganggapnya bug source POS.
+- Berikutnya: reboot/startup, repair/update schema sama, restore disposable dan
+  uninstall/retensi data. Jangan mengulang inisialisasi database atau build.
+  Penerimaan Windows resmi, pengguna Windows non-admin, LAN klien terpisah dan
+  perangkat fisik tetap terbuka. Hasil VM Lite bukan baseline Windows resmi.
+
+### Konteks Pemulihan Lingkungan
 
 - Kandidat EXE tetap `output/POS-Setup-f0b2b44162c8-win-x64.exe` pada build
   `i-ab32339b4f1d`; jangan rebuild atau mengulang gate source yang tidak berubah.
@@ -24,9 +47,10 @@
   RAM lama. Login/shell mengarah ke Administrator/`explorer.exe`; hive hanya
   dibaca dari PE lalu di-unload, tanpa perubahan akun/UAC/SAM.
 - Paket MySQL, VC++, helper dan EXE POS sudah tersalin; seluruh SHA256 cocok
-  dengan host. Binary MySQL sudah terpasang dan direktori data QA terbentuk;
-  schema/akun/service belum disahkan sampai `mysql-ready.json` terverifikasi.
-  EXE POS belum dijalankan. Jangan mengulang persiapan OS atau build.
+  dengan host. MySQL dan akun khusus terverifikasi pada
+  `verification/mysql-guest-ready-20261203.json`. EXE POS sudah dijalankan;
+  hasil setup/login aktual mengikuti titik lanjut aktif di atas.
+  Jangan mengulang persiapan OS atau build.
   Log aktif: `verification/continuation-current-20261203.log`.
 - NIC/share tetap nonaktif. Tidak ada izin mengubah Hyper-V/VBS atau memasang
   runtime/service POS pada host. Windows resmi, LAN dan lifecycle belum lulus.
@@ -95,7 +119,17 @@ Status berikut adalah hasil pemeriksaan aktual, bukan install yang disimulasikan
   - Verification: **PASS** penyiapan clone, bukan boot Windows/installer;
     hasil percobaan aktual dicatat di bawah.
 - [ ] Sahkan baseline Windows bersih dan prasyarat MySQL 8.4 di guest.
-  - Verification: pemeriksaan dalam guest, bukan metadata VirtualBox; **NOT_RUN**.
+  - Verification: MySQL **PASS** pada VM Lite, baseline Windows resmi tetap
+    **PENDING**. Keduanya bukan satu status kelulusan.
+- [x] Jalankan setup inti dan login pemilik pada VM Lite terisolasi.
+  - Acceptance: database baru, tanpa data toko, HTTPS dipercaya dan WebView2
+    menampilkan dasbor setelah login; tidak memasang runtime pada host.
+  - Verification: wizard sukses, 77 tabel/48 migration, satu akun pemilik,
+    tujuh role/58 permission, kedua service `Running`, screenshot login aktual.
+- [x] Verifikasi tutup kasir dan manual backup pada instalasi guest.
+  - Acceptance: server/Scheduler tetap berjalan setelah kasir ditutup;
+    backup dari tombol Pengelola Server menghasilkan SQL nonkosong.
+  - Verification: service aktual dan screenshot backup sukses; SQL 143.129 byte.
 - [ ] Jalankan install, lifecycle/restore dan LAN sesuai PLAN penerimaan.
   - Verification: guest/klien terpisah, bukti exit/fingerprint/HTTP/UI;
     **NOT_RUN**, bergantung pada lingkungan uji, bukan FAIL fungsi aplikasi.

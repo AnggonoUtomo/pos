@@ -41,10 +41,17 @@ atau memasang POS pada host. Status dan bukti mengikuti
 Kelanjutan 3 Desember 2026: disk QA pertama disimpan setelah akun provisioning
 tidak memiliki grup lokal. Disk admin baru sudah menyelesaikan OOBE dan login;
 desktop, token administrator serta Guest Additions 7.2.14 terverifikasi.
-Seluruh payload QA cocok SHA256. Binary MySQL sudah dipasang dan inisialisasi
-data sedang berjalan; schema/akun serta pemasangan POS belum disahkan.
+Seluruh payload QA cocok SHA256. MySQL manual dan akun khusus sudah siap.
 Titik lanjut aktif berada di awal [checklist](tasks.md). Tidak ada reset/bypass
 akun, perubahan UAC, atau aktivasi pada PC toko.
+
+Kelanjutan 4 Desember 2026: setup aktual pada VM Lite berhasil membuat database
+baru/pemilik dan menjalankan server HTTPS serta Scheduler. Login lewat WebView2
+berhasil sampai dasbor, tutup kasir mempertahankan server, dan backup dari tombol
+Pengelola Server berhasil. Satu file payload guest yang rusak dipulihkan dari
+build asli tanpa melewati checksum; penyebabnya belum dipastikan. Reboot,
+repair/update/restore/uninstall masih dilanjutkan. Windows resmi, non-admin dan
+LAN klien terpisah belum disahkan; hasil Lite tidak menggantikannya.
 
 ## Owner Dan Lokasi
 
