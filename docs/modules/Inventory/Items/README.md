@@ -18,6 +18,9 @@ satuan dan tidak mengubah harga/stok. Panduan operator:
 Upload/ganti gambar menghasilkan preview privat WebP maksimal 640 x 640,
 quality 80 tanpa upscale. Original tetap disimpan, endpoint memprioritaskan
 preview dan fallback original untuk gambar lama. Tidak ada konversi massal.
+Crop/preview upload tersedia pada form yang sama, termasuk quick-create:
+[scope dan QA](work-items/image-crop/README.md). Apply hanya mengganti File lokal;
+server tetap menerima upload melalui workflow serta validasi existing.
 
 Memiliki barang, SKU, base unit, satuan jual/beli, barcode per satuan barang,
 dan rasio langsung ke base unit. Workflow form menyimpan matrix harga melalui

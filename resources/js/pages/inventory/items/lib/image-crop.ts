@@ -13,3 +13,17 @@ export function cropRectangle(width: number, height: number, ratio: number, zoom
         height: cropHeight,
     };
 }
+
+export async function cropImageFile(image: HTMLImageElement, rectangle: CropRectangle, name: string): Promise<File> {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(rectangle.width));
+    canvas.height = Math.max(1, Math.round(rectangle.height));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Crop tidak tersedia pada browser ini.');
+    context.drawImage(image, rectangle.x, rectangle.y, rectangle.width, rectangle.height, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.95));
+    if (!blob) throw new Error('Gambar gagal diproses. Coba lagi.');
+    if (blob.size > 2 * 1024 * 1024) throw new Error('Hasil crop melebihi 2 MB. Pilih area lebih kecil atau gambar lain.');
+    const extension = blob.type === 'image/webp' ? 'webp' : 'png';
+    return new File([blob], `${name.replace(/\.[^.]+$/, '')}-crop.${extension}`, { type: blob.type });
+}

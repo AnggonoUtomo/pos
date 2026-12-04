@@ -83,6 +83,10 @@ try {
     await page.getByLabel('Gambar utama', { exact: true }).setInputFiles({ name: 'invalid.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
     await page.getByRole('dialog').getByText('Pilih JPG, PNG atau WebP maksimal 2 MB.', { exact: true }).waitFor();
     await upload();
+    if (process.env.QA_ITEM_IMAGE_CROP === '1') {
+        const { prepareItemImageCrop } = await import('./item-image-crop-checks.mjs');
+        await prepareItemImageCrop({ page, shot, checks });
+    }
     await shot('image-form-desktop');
     await save();
     await cameraImage().waitFor();
@@ -90,6 +94,10 @@ try {
     assert(await cameraImage().evaluate((image) => image.complete && image.naturalWidth > 0));
     const firstUrl = await cameraImage().getAttribute('src');
     await page.reload(); await cameraImage().waitFor();
+    if (process.env.QA_ITEM_IMAGE_CROP === '1') {
+        const { verifySavedCrop } = await import('./item-image-crop-checks.mjs');
+        await verifySavedCrop({ page, imageUrl: firstUrl, checks });
+    }
     await shot('image-master-desktop');
     checks.push('Invalid upload, preview, multipart update, persistence/reload and private image PASS');
     await edit(); await page.getByRole('button', { name: 'Hapus gambar', exact: true }).click();

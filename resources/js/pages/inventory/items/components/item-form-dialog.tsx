@@ -9,7 +9,7 @@ import { useMasterCreate } from '@/hooks/use-master-create';
 import { formatDecimalInput, parseDecimalInput } from '@/lib/decimal-input';
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle, Save } from 'lucide-react';
-import { type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
     baseRow,
@@ -60,11 +60,12 @@ export function ItemFormDialog({
         prices: record?.prices.map((price) => ({ ...price, amount: formatDecimalInput(price.amount) })) ?? ([] as ItemPriceInput[]),
     });
     const creator = useMasterCreate(onCreated);
+    const [imageEditing, setImageEditing] = useState(false);
     const processing = form.processing || creator.processing;
     const errors = form.errors as Record<string, string>;
     const submit = async (event: FormEvent) => {
         event.preventDefault();
-        if (processing) return;
+        if (processing || imageEditing) return;
         form.clearErrors();
         const units: ItemUnitInput[] = [];
         let invalidFormat = false;
@@ -249,6 +250,7 @@ export function ItemFormDialog({
                             })}
                         </div>
                         <ImageEditor
+                            onEditingChange={setImageEditing}
                             currentUrl={record?.image_url ?? null}
                             file={form.data.image}
                             removed={form.data.remove_image}
@@ -289,7 +291,7 @@ export function ItemFormDialog({
                         <Button variant="outline" type="button" onClick={onClose} disabled={processing}>
                             Batal
                         </Button>
-                        <Button type="submit" disabled={processing || !form.data.base_unit_id}>
+                        <Button type="submit" disabled={processing || imageEditing || !form.data.base_unit_id}>
                             {processing ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}Simpan
                         </Button>
                     </DialogFooter>

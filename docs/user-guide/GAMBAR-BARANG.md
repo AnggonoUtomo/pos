@@ -9,11 +9,23 @@ gambar utama; barang tanpa gambar tetap dapat digunakan.
 2. Lengkapi data, satuan dan harga seperti biasa.
 3. Pada **Gambar utama**, pilih file JPG, PNG atau WebP. Maksimal 2 MB dan
    4096 x 4096 piksel. Gambar pilihan muncul sebagai preview.
-4. Klik **Simpan**. Periksa thumbnail pada daftar barang.
+4. Bila perlu dipotong, klik ikon **Potong gambar**. Pilih rasio Asli, 1:1,
+   4:3 atau 3:4. Geser gambar atau gunakan slider posisi dan Zoom sambil
+   memeriksa preview. Slider juga dapat diatur dengan tombol panah keyboard.
+5. Klik **Terapkan crop** untuk memasukkan hasil ke form, atau **Batal crop**
+   untuk mempertahankan file sebelum crop. **Atur ulang crop** mengembalikan
+   zoom dan posisi untuk rasio yang dipilih. Crop ulang tetap memakai sumber
+   upload awal selama form yang sama masih terbuka.
+6. Klik **Simpan** setelah crop ditutup. Periksa thumbnail pada daftar barang.
+
+Crop opsional: tanpa membuka crop, gambar dapat disimpan seperti biasa.
+Terapkan crop belum menyimpan barang ke server; tombol Simpan ditahan selama
+crop terbuka. Foto tersimpan lama perlu dipilih ulang dari file untuk dipotong.
 
 Upload/ganti gambar membuat pratinjau WebP terkompresi, maksimal 640 x 640
 tanpa memotong atau membesarkan foto kecil. Master dan POS memakai pratinjau
-ini; file asli tetap disimpan untuk keamanan data. Gambar lama tanpa pratinjau
+ini; file upload (hasil crop jika diterapkan) tetap disimpan di server. Sumber
+sebelum crop tidak diunggah terpisah. Gambar lama tanpa pratinjau
 tetap dapat dibaca dan tidak diubah massal; unggah ulang untuk memakai kompresi.
 
 Untuk mengganti gambar, edit barang dan pilih file baru, lalu Simpan. Untuk

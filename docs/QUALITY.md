@@ -90,6 +90,11 @@ Installer pada desktop 1440x1000 dan tablet 1024x768. Screenshot/report ignored.
 Server dan browser ditutup pada finally; tidak membuat transaksi di data toko.
 Coba discovery DevTools dahulu dan catat BLOCKED terpisah bila tool tidak ada.
 
+Mode `QA_ITEM_IMAGE_CROP=1` pada harness gambar menambahkan rasio, drag/zoom,
+reset/cancel, preview pixel, submit guard, apply lokal dan simpan/reload hasil
+crop WebP. Test helper tanpa browser: `node scripts/qa/item-image-crop.mjs`.
+Tidak perlu mengulang mode performa katalog bila source katalog tidak berubah.
+
 ### Matriks Umum
 
 | Perubahan | Verifikasi minimum |

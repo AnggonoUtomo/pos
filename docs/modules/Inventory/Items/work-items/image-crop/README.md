@@ -14,3 +14,7 @@ File tersimpan lama tidak dipotong otomatis. Kompresi Media Library existing
 tetap membuat preview WebP maksimal 640x640, quality 80 dan tanpa upscale.
 
 Lihat [plan](plan.md) dan [checklist](tasks.md). Tidak memasang dependency.
+
+Status 5 Desember 2026: dua increment selesai. Test helper, lint/typecheck,
+build, cakupan panduan dan QA Chrome desktop/tablet terisolasi PASS. Hasil
+aktual dan lokasi bukti dicatat pada checklist; database toko tidak diubah.

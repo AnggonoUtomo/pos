@@ -26,4 +26,28 @@ assert.deepEqual(cropRectangle(1, 1, 1, 1, 50, 50), { x: 0, y: 0, width: 1, heig
 for (const args of [[0, 100, 1], [100, -1, 1], [100, 100, 0], [NaN, 100, 1], [100, 100, Infinity]]) {
     assert.throws(() => cropRectangle(...args, 1, 50, 50), RangeError);
 }
-console.log('PASS crop: rasio, zoom, posisi, batas gambar dan input invalid.');
+const { cropImageFile } = module.exports;
+const image = { naturalWidth: 1600, naturalHeight: 1200 };
+const rectangle = cropRectangle(1600, 1200, 1, 2, 50, 50);
+const calls = [];
+const canvas = {
+    getContext: () => ({ drawImage: (...args) => calls.push(args) }),
+    toBlob: (callback, type, quality) => {
+        assert.equal(type, 'image/webp'); assert.equal(quality, 0.95);
+        callback(new Blob(['crop'], { type }));
+    },
+};
+globalThis.document = { createElement: (tag) => { assert.equal(tag, 'canvas'); return canvas; } };
+const file = await cropImageFile(image, rectangle, 'camera.png');
+assert.equal(file.name, 'camera-crop.webp'); assert.equal(file.type, 'image/webp');
+assert.equal(canvas.width, 600); assert.equal(canvas.height, 600);
+assert.deepEqual(calls[0], [image, 500, 300, 600, 600, 0, 0, 600, 600]);
+canvas.toBlob = (callback) => callback(new Blob(['fallback'], { type: 'image/png' }));
+assert.equal((await cropImageFile(image, rectangle, 'camera.jpg')).name, 'camera-crop.png');
+canvas.toBlob = (callback) => callback(null);
+await assert.rejects(cropImageFile(image, rectangle, 'camera.png'), /gagal diproses/);
+canvas.toBlob = (callback) => callback(new Blob([new Uint8Array(2 * 1024 * 1024 + 1)], { type: 'image/webp' }));
+await assert.rejects(cropImageFile(image, rectangle, 'camera.png'), /melebihi 2 MB/);
+canvas.getContext = () => null;
+await assert.rejects(cropImageFile(image, rectangle, 'camera.png'), /tidak tersedia/);
+console.log('PASS crop: geometri, export file, fallback PNG, batas 2 MB dan kegagalan canvas.');

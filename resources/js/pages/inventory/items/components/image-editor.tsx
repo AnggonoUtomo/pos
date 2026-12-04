@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { RotateCcw, Trash2 } from 'lucide-react';
+import { Crop, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ImageCropEditor } from './image-crop-editor';
 
 export function ImageEditor({
     currentUrl,
@@ -16,6 +17,7 @@ export function ImageEditor({
     error,
     onChange,
     onError,
+    onEditingChange,
 }: {
     currentUrl: string | null;
     file: File | null;
@@ -25,9 +27,12 @@ export function ImageEditor({
     error?: string;
     onChange: (file: File | null, removed: boolean) => void;
     onError: (message: string) => void;
+    onEditingChange: (editing: boolean) => void;
 }) {
     const input = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const [original, setOriginal] = useState<File | null>(null);
+    const [cropping, setCropping] = useState(false);
     useEffect(() => {
         if (!file) {
             setPreview(null);
@@ -39,7 +44,12 @@ export function ImageEditor({
     }, [file]);
     const reset = (remove: boolean) => {
         if (input.current) input.current.value = '';
+        setOriginal(null);
         onChange(null, remove);
+    };
+    const editCrop = (open: boolean) => {
+        setCropping(open);
+        onEditingChange(open);
     };
     return (
         <div className="flex flex-wrap items-start gap-4 border-y py-4">
@@ -51,7 +61,7 @@ export function ImageEditor({
                     id="item-image"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    disabled={disabled}
+                    disabled={disabled || cropping}
                     aria-invalid={Boolean(error)}
                     aria-describedby="item-image-limit"
                     className="max-w-sm"
@@ -63,6 +73,7 @@ export function ImageEditor({
                             onError('Pilih JPG, PNG atau WebP maksimal 2 MB.');
                             return;
                         }
+                        setOriginal(chosen);
                         onChange(chosen, false);
                     }}
                 />
@@ -78,8 +89,23 @@ export function ImageEditor({
                             type="button"
                             size="icon"
                             variant="ghost"
+                            aria-label="Potong gambar"
+                            disabled={disabled || cropping || !file}
+                            onClick={() => editCrop(true)}
+                        >
+                            <Crop className="size-4 text-sky-600 dark:text-sky-300" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Potong gambar</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
                             aria-label="Hapus gambar"
-                            disabled={disabled || removed || (!file && !currentUrl)}
+                            disabled={disabled || cropping || removed || (!file && !currentUrl)}
                             onClick={() => reset(Boolean(currentUrl))}
                         >
                             <Trash2 className="size-4 text-rose-600 dark:text-rose-300" />
@@ -94,7 +120,7 @@ export function ImageEditor({
                             size="icon"
                             variant="ghost"
                             aria-label="Batalkan perubahan gambar"
-                            disabled={disabled || (!file && !removed)}
+                            disabled={disabled || cropping || (!file && !removed)}
                             onClick={() => reset(false)}
                         >
                             <RotateCcw className="size-4 text-amber-600 dark:text-amber-300" />
@@ -103,6 +129,16 @@ export function ImageEditor({
                     <TooltipContent>Batalkan perubahan gambar</TooltipContent>
                 </Tooltip>
             </div>
+            {cropping && file && (
+                <ImageCropEditor
+                    file={original ?? file}
+                    onCancel={() => editCrop(false)}
+                    onApply={(result) => {
+                        onChange(result, false);
+                        editCrop(false);
+                    }}
+                />
+            )}
         </div>
     );
 }
