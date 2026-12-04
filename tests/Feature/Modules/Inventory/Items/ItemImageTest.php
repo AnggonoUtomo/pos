@@ -49,6 +49,55 @@ class ItemImageTest extends TestCase
         return [$id, $url];
     }
 
+    public function test_upload_creates_bounded_webp_preview_and_preserves_original(): void
+    {
+        $id = $this->postJson('/inventory/items', [...$this->payload, 'image' => UploadedFile::fake()->image('large.png', 2048, 1024)])
+            ->assertCreated()->json('id');
+        $media = Item::findOrFail($id)->media()->sole();
+        $this->assertTrue($media->hasGeneratedConversion('catalog'));
+        $original = getimagesize($media->getPath());
+        $preview = getimagesize($media->getPath('catalog'));
+        $this->assertSame([2048, 1024], [$original[0], $original[1]]);
+        $this->assertSame([640, 320], [$preview[0], $preview[1]]);
+        $this->assertSame('image/webp', $preview['mime']);
+        $this->assertLessThan(filesize($media->getPath()), filesize($media->getPath('catalog')));
+        $url = Item::findOrFail($id)->imageUrl();
+        $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->assertSame($media->getPath('catalog'), $response->baseResponse->getFile()->getPathname());
+    }
+
+    public function test_preview_keeps_small_images_small_and_legacy_originals_readable(): void
+    {
+        [$id, $url] = $this->createImage();
+        $media = Item::findOrFail($id)->media()->sole();
+        $this->assertTrue($media->hasGeneratedConversion('catalog'));
+        $preview = getimagesize($media->getPath('catalog'));
+        $this->assertSame([100, 80], [$preview[0], $preview[1]]);
+        Storage::disk('local')->delete($media->getPathRelativeToRoot('catalog'));
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $media->generated_conversions = [];
+        $media->save();
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_preview_preserves_transparency(): void
+    {
+        $image = imagecreatetruecolor(60, 40);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 20, 10, 40, 30, imagecolorallocatealpha($image, 20, 160, 90, 0));
+        ob_start();
+        imagepng($image);
+        $png = ob_get_clean();
+        $id = $this->postJson('/inventory/items', [...$this->payload, 'image' => UploadedFile::fake()->createWithContent('transparent.png', $png)])
+            ->assertCreated()->json('id');
+        $media = Item::findOrFail($id)->media()->sole();
+        $this->assertTrue($media->hasGeneratedConversion('catalog'));
+        $converted = imagecreatefromwebp($media->getPath('catalog'));
+        $this->assertSame(127, imagecolorsforindex($converted, imagecolorat($converted, 0, 0))['alpha']);
+    }
+
     public function test_upload_is_private_ulid_single_image_and_published_by_catalog(): void
     {
         [$id, $url] = $this->createImage();
@@ -60,7 +109,7 @@ class ItemImageTest extends TestCase
         Storage::disk('local')->assertExists($media->getPathRelativeToRoot());
         $this->assertStringNotContainsString('camera.png', $url);
         $this->assertStringNotContainsString('storage/', $url);
-        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp')->assertHeader('X-Content-Type-Options', 'nosniff');
         $catalog = app(SaleItemCatalog::class)->search('899000000001', 1)['data'];
         $this->assertSame($url, $catalog[0]->imageUrl);
         $this->assertSame('899000000001', $catalog[0]->units[0]->barcode);

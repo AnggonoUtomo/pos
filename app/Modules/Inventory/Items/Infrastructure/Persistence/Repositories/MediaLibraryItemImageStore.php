@@ -70,6 +70,10 @@ class MediaLibraryItemImageStore implements ItemImageStore
             return null;
         }
 
+        if ($media->hasGeneratedConversion('catalog') && is_file($media->getPath('catalog'))) {
+            return new ItemImageFile($media->getPath('catalog'), 'image/webp');
+        }
+
         return new ItemImageFile($media->getPath(), $media->mime_type);
     }
 }

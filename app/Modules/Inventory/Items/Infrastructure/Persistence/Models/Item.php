@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Item extends Model implements HasMedia
 {
@@ -27,6 +29,13 @@ class Item extends Model implements HasMedia
     {
         $this->addMediaCollection('item-image')->useDisk('local')->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('catalog')->performOnCollections('item-image')
+            ->fit(Fit::Max, 640, 640)->format('webp')->quality(80)
+            ->nonOptimized()->nonQueued();
     }
 
     public function imageUrl(): ?string
