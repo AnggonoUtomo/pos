@@ -7,7 +7,14 @@ export function ItemImage({ src, name, className }: { src: string | null; name: 
     return (
         <div className={cn('bg-muted/30 flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border', className)}>
             {src && src !== failedSource ? (
-                <img src={src} alt={name} className="h-full w-full object-contain" loading="lazy" onError={() => setFailedSource(src)} />
+                <img
+                    src={src}
+                    alt={name}
+                    className="h-full w-full object-contain"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setFailedSource(src)}
+                />
             ) : (
                 <ImageIcon aria-label={`Belum ada gambar ${name}`} className="size-5 text-teal-600/70 dark:text-teal-300/70" />
             )}

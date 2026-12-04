@@ -29,6 +29,7 @@ export default {
                 'Tambahkan kemasan dan Isi satuan dasar. Contoh 1 Dus isi 4 berarti setiap Dus sama dengan 4 Unit, bukan saldo stok.',
                 'Atur satuan boleh Jual/Beli dan barcode berbeda per satuan. Gunakan barcode pabrikan atau buat/cetak label internal yang tersedia.',
                 'Lengkapi harga jual positif untuk seluruh satuan jual dan level aktif. Tambahkan satu gambar utama jika diperlukan, lalu simpan.',
+                'Upload baru otomatis membuat gambar tampilan WebP yang lebih ringan, maksimum 640x640 tanpa memotong rasio. File asli tetap disimpan; gambar lama tetap tersedia.',
             ],
         },
         {

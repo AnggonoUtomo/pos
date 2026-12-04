@@ -11,3 +11,8 @@ menghapus hasil lalu merender ulang kartu; URL gambar mengirim file asli.
 Gunakan [plan](plan.md) dan [checklist](tasks.md). Tidak ada dependency baru,
 schema/migration atau perubahan database toko secara massal. Gambar lama
 tetap dapat dibaca; kompresi otomatis berlaku pada upload/ganti gambar baru.
+
+Status 5 Desember 2026: kedua increment selesai; backend, frontend, build dan
+QA Chrome desktop/tablet terisolasi PASS. Hasil terukur dan bukti berada pada
+checklist. Gambar lama perlu diunggah ulang untuk mendapatkan preview baru;
+installer distribusi tidak dibangun ulang dalam pekerjaan ini.

@@ -11,6 +11,11 @@ gambar utama; barang tanpa gambar tetap dapat digunakan.
    4096 x 4096 piksel. Gambar pilihan muncul sebagai preview.
 4. Klik **Simpan**. Periksa thumbnail pada daftar barang.
 
+Upload/ganti gambar membuat pratinjau WebP terkompresi, maksimal 640 x 640
+tanpa memotong atau membesarkan foto kecil. Master dan POS memakai pratinjau
+ini; file asli tetap disimpan untuk keamanan data. Gambar lama tanpa pratinjau
+tetap dapat dibaca dan tidak diubah massal; unggah ulang untuk memakai kompresi.
+
 Untuk mengganti gambar, edit barang dan pilih file baru, lalu Simpan. Untuk
 menghapus gambar, klik ikon tempat sampah pada bagian gambar lalu Simpan.
 Ikon panah balik membatalkan perubahan gambar sebelum disimpan. Tombol **Batal**
@@ -31,7 +36,10 @@ barcode, satuan atau nomor serial perangkat.
 ## Kasir: Mengenali Dan Memindai Barang
 
 1. Pilih gudang serta pelanggan pada POS.
-2. Cari nama/SKU melalui **Cari barang**, atau fokus **Scan barcode** (Alt+B).
+2. Cari nama/SKU melalui **Cari barang**, minimal tiga karakter. Pencarian
+   berjalan setelah jeda ketik 300 ms; kosongkan untuk kembali ke katalog awal.
+   Atau fokus **Scan barcode** (Alt+B); scan exact tetap langsung tanpa batas
+   minimum tiga karakter tersebut.
 3. Periksa foto, nama, satuan dan harga. Scanner keyboard yang mengirim Enter
    memakai alur barcode existing; scanner kamera belum ditambahkan.
 4. Periksa keranjang dan lanjutkan pembayaran seperti biasa.

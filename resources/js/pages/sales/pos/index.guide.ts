@@ -7,6 +7,7 @@ export default {
             title: 'Filter katalog',
             steps: [
                 'Pilih kategori dan merek melalui pencarian di bawah kolom Cari barang; Semua kategori/Semua merek melepas filter.',
+                'Pencarian nama/SKU dimulai setelah minimal tiga karakter dan jeda ketik singkat. Kosongkan pencarian untuk melihat katalog awal; scan barcode tetap langsung lewat Enter.',
                 'Filter hanya membatasi katalog yang terlihat, tidak menghapus keranjang. Scan barcode tetap mencari barang secara langsung walaupun di luar filter.',
             ],
         },

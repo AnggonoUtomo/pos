@@ -17,7 +17,11 @@ client tidak boleh menentukan amount/ratio/customer level/stock/total.
 
 Auth/session/CSRF; HasMiddleware can:sales.pos.invoices.create untuk setiap
 action. GET /pos tetap pos.index; GET /pos/catalog: warehouse_id/customer_id
-ULID wajib, search maksimum 150, page positif, 25 kandidat per page dan has_more.
+ULID wajib, search kosong untuk browse atau 3..150 karakter setelah trim,
+page positif, 25 kandidat per page dan has_more. UI memakai debounce 300 ms,
+abort request usang dan mempertahankan kartu konteks sama saat loading
+(aksi tambah/satuan sementara nonaktif). Pergantian gudang/pelanggan/filter
+tidak menampilkan hasil konteks lama. Scan exact tidak terkena minimum teks.
 Pencarian SKU/nama/barcode satuan jual aktif. Hanya barang/base unit/unit aktif
 non-trashed. Barang tanpa harga tetap terlihat tetapi satuan tanpa harga disabled.
 Saldo per gudang ditampilkan dalam base unit; missing balance berarti nol.

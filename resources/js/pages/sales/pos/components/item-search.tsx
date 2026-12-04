@@ -7,10 +7,21 @@ import { cn } from '@/lib/utils';
 import type { ClassificationOptions } from '@/pages/inventory/items/types';
 import { ChevronLeft, ChevronRight, LoaderCircle, PackagePlus, Search } from 'lucide-react';
 import { useState } from 'react';
+import { canSearchCatalog, minimumCatalogSearchLength } from '../lib/catalog-search';
 import { hasStock, localDecimal, money } from '../lib/decimal';
 import type { PosItem } from '../types';
 
-function CatalogItem({ item, onAdd, visual }: { item: PosItem; onAdd: (item: PosItem, unitId: string) => void; visual: boolean }) {
+function CatalogItem({
+    item,
+    onAdd,
+    visual,
+    loading,
+}: {
+    item: PosItem;
+    onAdd: (item: PosItem, unitId: string) => void;
+    visual: boolean;
+    loading: boolean;
+}) {
     const [unitId, setUnitId] = useState(item.units.find((row) => row.id === item.base_unit_id)?.id ?? item.units[0]?.id);
     const unit = item.units.find((row) => row.id === unitId) ?? item.units[0];
     const available = hasStock(item.stock) && unit?.price !== null;
@@ -34,6 +45,7 @@ function CatalogItem({ item, onAdd, visual }: { item: PosItem; onAdd: (item: Pos
             <div className="mt-auto flex items-center gap-2">
                 <Autocomplete
                     value={unit?.id}
+                    disabled={loading}
                     onValueChange={setUnitId}
                     aria-label={`Satuan katalog ${item.name}`}
                     className="min-w-0 flex-1"
@@ -50,7 +62,7 @@ function CatalogItem({ item, onAdd, visual }: { item: PosItem; onAdd: (item: Pos
                     variant="outline"
                     title={`Tambah ${item.name}`}
                     aria-label={`Tambah ${item.name}`}
-                    disabled={!available || !unit}
+                    disabled={loading || !available || !unit}
                     onClick={() => onAdd(item, unit.id)}
                 >
                     <PackagePlus className="text-emerald-600 dark:text-emerald-300" />
@@ -109,7 +121,7 @@ export function ItemSearch({
                         id="pos-search"
                         className="pl-9"
                         type="search"
-                        placeholder="SKU, nama, atau barcode"
+                        placeholder={`Nama/SKU/barcode, min. ${minimumCatalogSearchLength} karakter`}
                         value={query}
                         disabled={!ready}
                         onChange={(event) => onQuery(event.target.value)}
@@ -138,7 +150,13 @@ export function ItemSearch({
                 </div>
             </div>
             <div data-testid="catalog-scroll" className="min-h-0 flex-1 overflow-auto overscroll-contain p-3">
-                {loading ? (
+                {loading && items.length > 0 && (
+                    <div role="status" className="mb-3 flex items-center gap-2 text-sm">
+                        <LoaderCircle className="size-4 animate-spin" />
+                        Memuat barang...
+                    </div>
+                )}
+                {loading && items.length === 0 ? (
                     <div role="status" className="flex items-center gap-2 text-sm">
                         <LoaderCircle className="size-4 animate-spin" />
                         Memuat barang...
@@ -155,12 +173,16 @@ export function ItemSearch({
                 ) : items.length ? (
                     <div className={cn('grid gap-3', visual ? 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'xl:grid-cols-2')}>
                         {items.map((item) => (
-                            <CatalogItem key={item.id} item={item} onAdd={onAdd} visual={visual} />
+                            <CatalogItem key={item.id} item={item} onAdd={onAdd} visual={visual} loading={loading} />
                         ))}
                     </div>
                 ) : (
                     <p className="text-muted-foreground py-8 text-center text-sm">
-                        {ready ? 'Tidak ada barang yang sesuai.' : 'Gudang dan pelanggan belum dipilih.'}
+                        {!ready
+                            ? 'Gudang dan pelanggan belum dipilih.'
+                            : !canSearchCatalog(query)
+                              ? 'Menunggu pencarian.'
+                              : 'Tidak ada barang yang sesuai.'}
                     </p>
                 )}
             </div>

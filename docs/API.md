@@ -380,8 +380,10 @@ Inventory/Parties agar kasir dapat membaca data penjualan terbatas ini.
 | POST | /pos/invoices | pos.invoices.store | receipt JSON201; create+post wajib |
 | GET | /pos/invoices/{id} | pos.invoices.show | receipt snapshot; pemilik dengan post atau staff view |
 
-Catalog: warehouse_id/customer_id wajib ULID; search optional maksimal 150,
-page 1..100000. 25 kandidat/page, has_more; query SKU/nama/barcode unit jual
+Catalog: warehouse_id/customer_id wajib ULID; search optional, kosong untuk
+browse atau 3..150 karakter setelah trim (1..2 ditolak 422). UI debounce 300 ms
+dan membatalkan request usang; scan exact `/pos/scan` tidak terkena minimum ini.
+Page 1..100000. 25 kandidat/page, has_more; query SKU/nama/barcode unit jual
 aktif. Master nonaktif/trashed tidak dipublikasikan. Unit dengan price null
 tidak boleh dijual, tanpa fallback. Saldo base unit per gudang, default nol.
 Payload item memiliki id/sku/name/base_unit_id/base_unit_name/stock/units;
@@ -1210,13 +1212,18 @@ Store/update Inventory/Items menerima `image` upload JPEG/PNG/WebP maksimal
 2048 KB dan dimensi 4096 x 4096. `remove_image` boolean opsional; true bersama
 image ditolak 422. Tanpa keduanya, gambar lama dipertahankan. Mutation tetap
 inventory.manage. Update multipart memakai POST dengan `_method=put`.
+Upload/ganti membuat konversi privat `catalog`: WebP quality 80, Fit Max
+640 x 640 tanpa upscale, sinkron tanpa executable optimizer eksternal. Original
+tetap disimpan; file lama tidak dikonversi massal.
 
 GET `/inventory/items/{id}/image/{mediaId}`, route `inventory.items.image`,
 memerlukan web/auth/verified dan salah satu `inventory.view` atau
 `sales.pos.invoices.create`. Kedua identifier ULID harus cocok pada barang yang
 belum terhapus dan collection item-image. File tidak ditemukan/milik barang
 lain/terhapus: 404; permission gagal: 403. Response binary memakai MIME image,
-nosniff dan private/no-store. Tidak menyediakan URL storage publik.
+nosniff dan private/no-store. Konversi tersedia dikirim sebagai image/webp;
+jika konversi belum ada/file hilang, fallback original dengan MIME aslinya.
+Tidak menyediakan URL storage publik.
 
 ListItems rows dan `/pos/catalog` items menambahkan `image_url: string|null`.
 DTO publik SaleItemData menambahkan imageUrl nullable/default null; model,

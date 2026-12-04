@@ -72,7 +72,7 @@ try {
         }
         await page.screenshot({ path: path.join(artifacts, `${name}.png`), fullPage: true, animations: 'disabled' });
     };
-    const imageFixture = spawnSync('php', ['-r', '$image=imagecreatetruecolor(160,120); imagefill($image,0,0,imagecolorallocate($image,215,234,240)); imagefilledrectangle($image,30,25,130,95,imagecolorallocate($image,40,110,120)); imagepng($image);'], { cwd: root, windowsHide: true });
+    const imageFixture = spawnSync('php', ['-r', '$image=imagecreatetruecolor(1600,1200); imagefill($image,0,0,imagecolorallocate($image,215,234,240)); imagefilledrectangle($image,300,250,1300,950,imagecolorallocate($image,40,110,120)); imagepng($image);'], { cwd: root, windowsHide: true });
     assert.equal(imageFixture.status, 0, 'PNG fixture gagal.');
     const png = imageFixture.stdout;
     const upload = () => page.getByLabel('Gambar utama', { exact: true }).setInputFiles({ name: 'camera.png', mimeType: 'image/png', buffer: png });
@@ -105,12 +105,17 @@ try {
     const cashierContext = await browser.newContext({ viewport: { width: 1024, height: 768 } });
     await cashierContext.route('https://fonts.bunny.net/**', (r) => r.fulfill({ contentType: 'text/css', body: '' }));
     const cashier = await cashierContext.newPage();
+    cashier.on('pageerror', (e) => errors.push(e.message));
     await login(cashier, 'cashier');
     assert.equal((await cashier.request.get(secondUrl)).status(), 200);
     await cashier.goto(`${url}/pos`);
     for (const [label, name] of [['Gudang', 'Gudang Utama'], ['Pelanggan', 'Installer CCTV Demo']]) {
         await cashier.getByLabel(label, { exact: true }).click();
         await cashier.getByRole('option', { name, exact: true }).click();
+    }
+    if (process.env.QA_POS_CATALOG_PERFORMANCE === '1') {
+        const { checkPosCatalogPerformance } = await import('./pos-catalog-performance-checks.mjs');
+        await checkPosCatalogPerformance({ page: cashier, checks, artifacts, imageUrl: secondUrl, originalBytes: png.length });
     }
     await cashier.getByLabel('Cari barang', { exact: true }).fill('DEMO-CCTV-IP-2MP-BOX');
     await cashier.locator('section[aria-label="Katalog barang"][aria-busy="false"]').waitFor();
