@@ -50,8 +50,11 @@ baru/pemilik dan menjalankan server HTTPS serta Scheduler. Login lewat WebView2
 berhasil sampai dasbor, tutup kasir mempertahankan server, dan backup dari tombol
 Pengelola Server berhasil. Satu file payload guest yang rusak dipulihkan dari
 build asli tanpa melewati checksum; penyebabnya belum dipastikan. Reboot,
-repair/update/restore/uninstall masih dilanjutkan. Windows resmi, non-admin dan
-LAN klien terpisah belum disahkan; hasil Lite tidak menggantikannya.
+kasir non-admin, update/repair dengan EXE yang sama, SQL restore 73 tabel dan
+uninstall/retensi sudah lulus. Installer dan uninstaller masing-masing exit 0.
+VM QA dimatikan normal setelah uninstall; data uji tetap tersimpan.
+Windows resmi, LAN klien terpisah, backup pada jam pilihan dan pemulihan penuh
+config/key/media dari ZIP belum disahkan; hasil Lite tidak menggantikannya.
 
 ## Owner Dan Lokasi
 
@@ -103,12 +106,17 @@ mengaktifkan physical print atau menutup pending UAT lama.
 
 - [ ] Setelah MySQL manual siap, install offline pada Windows bersih tanpa
   Laragon berhasil sampai login; prasyarat eksternal dijelaskan kepada admin.
-- [ ] Pemilik pertama dibuat aman, tanpa akun/password default atau data demo.
+- [x] Pemilik pertama dibuat aman, tanpa akun/password default atau data demo.
+  Terverifikasi pada VM Lite terisolasi, bukan data toko.
 - [ ] Desktop dan klien LAN memakai HTTPS yang dipercaya tanpa bypass TLS.
-- [ ] Startup otomatis/manual, close-window dan reboot sesuai opsi.
+- [x] Startup otomatis, close-window dan reboot sesuai opsi.
+  Terverifikasi service guest, termasuk sebelum login Windows.
+- [ ] Opsi startup manual/akses LAN pada baseline Windows resmi.
 - [ ] Backup manual/jadwal opsional dan restore disposable terbukti.
-- [ ] Repair/update/uninstall mempertahankan DB, media, config dan APP_KEY.
-- [ ] Tidak bergantung pada path/service/DB Laragon atau tool developer klien.
+- [x] Repair/update/uninstall mempertahankan DB, media, config dan APP_KEY.
+  EXE yang sama/schema identik pada Lite; bukan upgrade schema.
+- [x] Tidak bergantung pada path/service/DB Laragon atau tool developer klien.
+  Guest memakai MySQL 8.4 manual dan runtime bundled, tanpa Laragon.
 
 ## Dampak
 
@@ -128,10 +136,10 @@ mengaktifkan physical print atau menutup pending UAT lama.
 | --- | --- | --- |
 | 0 | Passed | Dokumen perencanaan, bukan implementasi |
 | 1 | Build verified, QA OS pending | Payload dan runtime vendor dipin; EXE offline tersedia, MySQL eksternal manual |
-| 2 | Partial | Inti runtime/CLI/backup teruji; source wizard/check MySQL/provisioning tersedia, penerimaan native + MySQL 8.4 dan recovery media/key pending |
-| 3 | Implemented, QA OS pending | WebView2, LAN/HTTPS, service dan scheduler opsional |
-| 4 | Implemented, QA lifecycle pending | Backup/update schema sama, repair/uninstall aman; belum diuji SCM/Windows bersih |
-| 5 | Build candidate | Paket EXE offline unsigned sesuai keputusan user; penerimaan Windows bersih belum disahkan |
+| 2 | QA Lite lulus, penerimaan resmi pending | Setup native/MySQL 8.4/pemilik dan SQL restore terverifikasi; full recovery media/key pending |
+| 3 | QA Lite lulus, LAN pending | WebView2 non-admin, HTTPS, service, close-window dan reboot terverifikasi |
+| 4 | Lifecycle Lite lulus | Backup, EXE update schema sama, repair dan uninstall/retensi terverifikasi |
+| 5 | Kandidat kompatibilitas teruji | EXE unsigned exit 0; baseline Windows resmi dan penerimaan LAN belum disahkan |
 
 ## Handoff
 

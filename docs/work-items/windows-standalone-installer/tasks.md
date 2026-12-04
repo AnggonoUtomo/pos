@@ -11,8 +11,30 @@
   Menutup aplikasi kasir mempertahankan kedua service dalam status `Running`.
   Tombol Backup sekarang pada Pengelola Server berhasil menghasilkan SQL
   143.129 byte di `C:\ProgramData\POS\backups`.
-- Bukti privat: `verification/acceptance-core-20261204.json`,
-  `webview2-owner-login-20261204.png`, `manual-backup-success-20261204.png`.
+- Reboot/startup **PASS**: MySQL, server POS dan Scheduler otomatis `Running`
+  sebelum login Windows; fingerprint konfigurasi dan media tidak berubah.
+- Restore SQL ke schema baru `posqa_restore_20261204` **PASS**: 73 tabel
+  permanen identik; cache, session dan activity log tidak dibandingkan karena
+  berubah selama operasi. Database aktif tidak ditimpa.
+- Update dengan EXE yang sama serta wizard Repair **PASS**, exit installer 0.
+  Backup SQL/recovery ZIP dibuat sebelum penimpaan; `update-guard.json` ditutup.
+  Seluruh 73 tabel permanen, identity instalasi, konfigurasi/APP_KEY dan media
+  tetap sama. Ini bukan uji upgrade ke versi/schema lain.
+- WebView2 dijalankan sebagai `posqa_operator` yang bukan anggota Administrators;
+  login pemilik sampai dasbor **PASS**, tanpa elevasi aplikasi kasir.
+- Uninstall EXE aktual **PASS**, exit 0: binary, service dan trust CA milik POS
+  dilepas; MySQL, WebView2, database 77 tabel, satu pemilik, tujuh role,
+  58 permission, konfigurasi/APP_KEY, media, dua SQL backup dan recovery ZIP
+  tetap ada. Data/password pemilik tidak berubah dibanding hasil restore.
+- Ringkasan bukti privat: `verification/acceptance-final-20261204.json`.
+  Rincian: `acceptance-core-20261204.json`,
+  `webview2-owner-login-20261204.png`, `manual-backup-success-20261204.png`,
+  `reboot-20261204.json`, `restore-20261204.json`, `retention-20261204.json`,
+  `installer-exit-20261204.json`, `update-20261204.json`,
+  `nonadmin-20261204.json`, `nonadmin-owner-login-20261204.png`,
+  `repair-success-20261204.png`, `inno-completed-20261204.png`,
+  `uninstaller-exit-20261204.json`, `uninstall-20261204.json` dan
+  `uninstall-success-20261204.png`.
   Lokasi relatif terhadap `storage/app/private/windows-installer/`.
 - Kelanjutan memakai boot normal disk existing. Setup sebelumnya belum membuat
   data. Guard integritas menemukan satu file `resources/js/pages/dashboard.tsx`
@@ -20,10 +42,18 @@
   lalu dipulihkan dari payload build asli yang cocok manifest. Setup sesudahnya
   lulus tanpa mengubah source/manifest atau melewati pemeriksaan checksum.
   Penyebab kerusakan file belum dipastikan; jangan menganggapnya bug source POS.
-- Berikutnya: reboot/startup, repair/update schema sama, restore disposable dan
-  uninstall/retensi data. Jangan mengulang inisialisasi database atau build.
-  Penerimaan Windows resmi, pengguna Windows non-admin, LAN klien terpisah dan
-  perangkat fisik tetap terbuka. Hasil VM Lite bukan baseline Windows resmi.
+- **Paket penerimaan kompatibilitas Lite ini selesai.** Instalasi guest terakhir
+  sengaja di-uninstall untuk uji retensi dan VM dimatikan secara normal; jangan
+  menganggap POS masih terpasang di guest atau otomatis memasangnya kembali.
+  Jangan mengulang build, inisialisasi, atau gate yang lulus pada source sama.
+- Yang tetap terbuka: Windows 11 resmi, LAN dari klien terpisah, uji backup
+  terjadwal pada jam pilihan, pemulihan lengkap file config/key/media dari ZIP,
+  serta perangkat fisik. SQL restore dan retensi file tidak diklaim sebagai
+  rehearsal pemulihan seluruh server. Hasil Lite bukan baseline Windows resmi.
+- Tidak ada source/dependency/schema bisnis yang berubah; PHP/native/frontend
+  gate existing dipakai kembali. QA browser menggunakan UI Automation dan
+  screenshot WebView2 di guest karena Chrome DevTools MCP tidak tersedia;
+  tidak memakai halaman Laragon host sebagai bukti instalasi standalone.
 
 ### Konteks Pemulihan Lingkungan
 
@@ -52,8 +82,9 @@
   hasil setup/login aktual mengikuti titik lanjut aktif di atas.
   Jangan mengulang persiapan OS atau build.
   Log aktif: `verification/continuation-current-20261203.log`.
-- NIC/share tetap nonaktif. Tidak ada izin mengubah Hyper-V/VBS atau memasang
-  runtime/service POS pada host. Windows resmi, LAN dan lifecycle belum lulus.
+- NIC/share tetap nonaktif. Tidak ada perubahan Hyper-V/VBS atau pemasangan
+  runtime/service POS pada host. Konfigurasi VM asal tetap cocok SHA256.
+  Windows resmi dan LAN belum lulus; lifecycle Lite mengikuti hasil di atas.
 
 ### Ringkasan Kandidat Sebelumnya
 
@@ -68,12 +99,12 @@ Checklist paket final:
 - [x] Pin/download/hash/signature serta notice/lisensi vendor disertakan;
   review hak distribusi final tetap gate rilis klien.
 - [x] Implementasi desktop WebView2 dengan origin/profil/print terbatas;
-  native build/policy lulus, UI interaktif dan printer tetap pending.
+  native build/policy dan UI interaktif Lite lulus; printer tetap pending.
 - [x] Implementasi host web/Scheduler tanpa terminal serta ownership/ACL;
   tidak mengklaim SCM/ACL aktual sudah diuji pada Windows bersih.
 - [x] Implementasi wizard instalasi/HTTPS/LAN dan opsi OS eksplisit.
 - [x] Implementasi backup/update/repair/uninstall tanpa reset data/key;
-  penerimaan lifecycle/restore penuh tetap pending.
+  lifecycle/SQL restore Lite lulus; pemulihan seluruh server tetap pending.
 - [x] Build satu EXE offline lengkap, manifest, checksum dan panduan.
 - [x] Gate terfokus/review lulus; source dipisahkan dari binary dan file user.
 - [ ] Penerimaan pada Windows bersih: pending lingkungan, bukan compiler PASS.
@@ -130,18 +161,35 @@ Status berikut adalah hasil pemeriksaan aktual, bukan install yang disimulasikan
   - Acceptance: server/Scheduler tetap berjalan setelah kasir ditutup;
     backup dari tombol Pengelola Server menghasilkan SQL nonkosong.
   - Verification: service aktual dan screenshot backup sukses; SQL 143.129 byte.
-- [ ] Jalankan install, lifecycle/restore dan LAN sesuai PLAN penerimaan.
-  - Verification: guest/klien terpisah, bukti exit/fingerprint/HTTP/UI;
-    **NOT_RUN**, bergantung pada lingkungan uji, bukan FAIL fungsi aplikasi.
+- [x] Verifikasi reboot dan startup otomatis sebelum login Windows.
+  - Acceptance: tiga service otomatis berjalan; konfigurasi/media tetap sama.
+  - Verification: waktu boot baru, service `Running/Automatic`, fingerprint.
+- [x] Restore SQL pada schema disposable terpisah.
+  - Acceptance: database aktif tidak ditimpa; isi permanen cocok.
+  - Verification: exit restore 0, 73 tabel cocok, nol mismatch.
+- [x] Jalankan EXE update schema sama dan wizard Repair sampai selesai.
+  - Acceptance: backup sebelum overwrite, tanpa reset akun/key/data.
+  - Verification: exit installer 0; guard ditutup; 73 tabel dan fingerprint cocok.
+- [x] Buka kasir dan login sebagai pengguna Windows non-admin.
+  - Acceptance: WebView2 dan HTTPS bekerja tanpa menjalankan kasir elevated.
+  - Verification: owner proses `posqa_operator`, bukan anggota Administrators;
+    screenshot dasbor setelah login dari profil WebView2 baru.
+- [x] Jalankan uninstaller EXE dan periksa retensi.
+  - Acceptance: komponen POS dilepas; MySQL, akun/data/key/media/backup disimpan.
+  - Verification: exit 0; service/trust/binary hilang; database dan hash tetap.
+- [ ] Sahkan Windows resmi, LAN, backup pada jam pilihan dan full recovery ZIP.
+  - Verification: **PENDING**; hasil Lite/SQL restore bukan penggantinya.
 - [x] Tetapkan **UNSIGNED_BY_USER_DECISION**: signing dikeluarkan dari scope,
   bukan dianggap signature PASS. EXE/hash, aplikasi dan CA HTTPS tidak diubah;
   tidak mematikan SmartScreen/antivirus atau membuat sertifikat pengganti.
-- [ ] Sahkan hasil Windows/lifecycle/LAN berdasarkan eksekusi nyata.
+- [ ] Sahkan penerimaan rilis klien berdasarkan gate yang masih terbuka.
 
 Hasil readiness disimpan terpisah di `verification/acceptance-readiness-*.json`.
 Laporan aktual: `storage/app/private/windows-installer/verification/acceptance-readiness-20261130T012048-bfe1e3c1.json`.
-Gate PHP/native/HTTPS yang source-nya sama tidak diulang. Belum ada alasan
-mengubah INSTALL_VERIFIED=false, CLEAN_WINDOWS_PENDING atau LAN pending.
+Gate PHP/native/HTTPS yang source-nya sama tidak diulang. Bukti kompatibilitas
+terbaru adalah laporan 4 Desember di atas. `INSTALL_VERIFIED=false` pada laporan
+build lama tidak diubah menjadi penerimaan Windows resmi; Windows resmi/LAN
+tetap pending meskipun setup dan lifecycle Lite sudah lulus.
 
 ### Percobaan Clone Dan Boot Terbatas, 30 November 2026
 

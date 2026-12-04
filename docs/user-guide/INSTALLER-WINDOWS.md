@@ -4,8 +4,13 @@
 
 Paket EXE offline lengkap tersedia sebagai kandidat privat untuk penerimaan.
 Di dalamnya ada desktop WebView2, Apache/PHP, .NET self-contained dan installer
-runtime Microsoft. **Belum disahkan sebagai rilis produksi klien**: uji Windows
-11 bersih dengan MySQL 8.4, reboot, LAN dan perangkat fisik belum dilakukan.
+runtime Microsoft. Uji kompatibilitas 4 Desember 2026 pada VM Lite sudah lulus:
+setup MySQL 8.4 manual, login WebView2 non-admin, reboot/startup otomatis,
+backup/restore SQL, update/repair schema sama, dan uninstall dengan retensi data.
+**Belum disahkan sebagai rilis produksi klien**: Windows 11 resmi, klien LAN,
+backup pada jam pilihan, full recovery config/key/media dan perangkat fisik
+belum disahkan. Bukti rinci ada pada
+[checklist installer](../work-items/windows-standalone-installer/tasks.md).
 Aplikasi toko sekarang tidak dipindahkan atau diubah oleh proses build ini.
 
 MySQL dipasang manual oleh admin. Installer POS tidak akan membawa server,
