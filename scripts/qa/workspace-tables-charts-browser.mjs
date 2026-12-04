@@ -44,7 +44,10 @@ try {
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name}: body overflow`);
         await page.screenshot({ path: path.join(artifacts, `${name}.png`), fullPage: true, animations: 'disabled' });
     };
-    if (process.env.QA_SIDEBAR_NAVIGATION === '1') {
+    if (process.env.QA_STOCK_NUMBER_FORMAT === '1') {
+        const { checkStockNumberFormat } = await import('./stock-number-format-checks.mjs');
+        await checkStockNumberFormat({ page, url, shot, checks });
+    } else if (process.env.QA_SIDEBAR_NAVIGATION === '1') {
         if (process.env.QA_DEVTOOLS_ENTRY) {
             const { auditDevtoolsSmoke } = await import('./audit-log-devtools-smoke.mjs');
             try { checks.push(await auditDevtoolsSmoke({ url, password, artifacts, entry: process.env.QA_DEVTOOLS_ENTRY,

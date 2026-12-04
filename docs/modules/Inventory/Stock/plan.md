@@ -2,6 +2,12 @@
 
 ## Scope
 
+Koreksi 4 Desember 2026 sesuai masukan user: format kuantitas dan harga pokok
+stok awal saat tambah/edit/detail mengikuti angka Indonesia, tanpa nol desimal
+berlebih. Gunakan helper decimal-input existing, normalisasi payload sebelum
+submit dan pertahankan presisi enam desimal/backend/FIFO. Verifikasi terfokus
+form, simpan/muat ulang, detail serta build; bukan QA ulang seluruh transaksi.
+
 Sesuai [specification.md](specification.md). Selesaikan dan commit tiap increment
 terverifikasi; push hanya setelah keseluruhan scope selesai.
 

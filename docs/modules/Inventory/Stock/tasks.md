@@ -1,5 +1,44 @@
 # Tasks: Stok Awal Dan Fondasi FIFO
 
+## Koreksi Format Angka, 4 Desember 2026
+
+- [x] Petakan form stok awal, formatter existing dan contract canonical backend.
+- [x] Selaraskan tambah/edit ke format Indonesia dan payload canonical.
+  - Acceptance: `2.000000` tampil `2`, `120000.000000` tampil `120.000`;
+    koma untuk pecahan, angka besar/enam desimal tidak dibulatkan atau dikali.
+  - Verification: regresi inisialisasi form, parse/format dan browser simpan/edit.
+- [x] Periksa detail/saldo/kartu stok serta panduan; jalankan gate terfokus.
+  - Acceptance: rupiah/kuantitas terbaca, format invalid ditolak, invariant
+    stok/FIFO dan database toko tidak diubah.
+  - Verification: lint/typecheck/build, Chrome DevTools MCP atau fallback
+    terisolasi desktop/tablet, lalu commit save point.
+
+Hasil koreksi:
+
+- `node scripts/qa/stock-number-format.mjs`: regresi edit FAIL (`2.000000`
+  bukan `2`) sebelum perbaikan, PASS sesudahnya. Memeriksa grouping, enam
+  desimal, angka besar exact dan konsistensi formatter detail existing.
+- Form memakai helper decimal-input existing saat membuka/blur; submit
+  mengubah tampilan Indonesia ke canonical tanpa Number/float. Batas input
+  25 karakter menampung pemisah ribuan, tanpa mengubah batas backend 21.
+- `StockDraftTest` dan `StockReadTest`: PASS 8 test/81 assertion.
+  ESLint scoped, typecheck, build (2.975 module), cakupan panduan (34 halaman)
+  dan `git diff --check`: PASS.
+- Chrome DevTools MCP tidak callable; kegagalan executable existing pada
+  `new_page` sudah tercatat dalam QA sidebar sesi yang sama. Tidak memasang
+  ulang tool atau mengulang kegagalan; gunakan Chrome/Playwright existing.
+- Browser pertama berhenti saat Escape hanya menutup pilihan autocomplete;
+  harness memakai tombol Batal/Tutup agar navigasi modal eksplisit. Source
+  aplikasi tidak diubah lagi dan gate lain tidak diulang.
+- Browser final PASS: tambah draft `2` / `120.000`, edit `1,25` / `120.000,5`,
+  payload `1.25` / `120000.5`, reload, format invalid, detail, saldo/kartu
+  stok serta screenshot desktop 1440x1000 dan tablet 1024x768. Console bersih.
+  Ledger/fingerprint fixture tidak berubah; tidak melakukan posting.
+- Bukti ignored: `storage/framework/testing/mvp-browser-ae01d23eb37cd6e3/visual-report.json`.
+  SQLite/cache/browser/server terisolasi; database toko tidak digunakan.
+- Panduan Stok in-app dan bagian Stok Awal panduan Markdown diperbarui.
+  Tidak mengubah schema, backend, role, transaksi posted, FIFO atau installer.
+
 ## Sebelum Mulai
 
 - [x] AGENTS.md, docs/README.md dan workflow dibaca.

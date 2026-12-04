@@ -191,6 +191,10 @@ Perubahan master tidak mengganti snapshot pembayaran lama.
 Contoh: 2 Box isi 4 Unit dengan harga pokok Rp1.200.000/Box menghasilkan
 8 Unit bernilai Rp2.400.000. Jangan isi harga Unit di kolom harga Box.
 
+Form tambah/edit memakai format Indonesia: `2`, `1,5` dan `120.000` untuk harga
+Rp120.000. Nol desimal penyimpanan tidak ditampilkan. Pecahan yang memang ada
+tetap dipertahankan sampai enam desimal; simpan ulang tidak mengubah nilainya.
+
 **Hasil:** saldo, pergerakan stok dan lapisan biaya FIFO; bukan pembayaran kas.
 Pasangan barang+gudang yang sudah mempunyai stok awal posted tidak diisi ulang.
 Draft bisa diperbaiki/hapus/pulihkan sesuai izin; posted tidak boleh diedit bebas.

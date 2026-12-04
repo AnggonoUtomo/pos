@@ -12,6 +12,7 @@ export default {
             steps: [
                 'Pilih gudang dan buat draft stok awal untuk barang yang benar-benar sudah tersedia sebelum operasional.',
                 'Isi barang, satuan, jumlah dan harga pokok positif per satuan pilihan; cocokkan dengan hitungan fisik.',
+                'Gunakan angka Indonesia: 1.000 untuk seribu dan 1,5 untuk pecahan. Harga pokok 120.000 berarti Rp120.000; nol desimal yang tidak diperlukan tidak ditampilkan.',
                 'Periksa draft lalu posting. Pastikan saldo dan kartu stok bertambah di gudang yang benar.',
             ],
         },

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatDecimalInput, parseDecimalInput } from '@/lib/decimal-input';
 import { useForm } from '@inertiajs/react';
 import { LoaderCircle, Plus, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -24,7 +25,12 @@ export function OpeningDialog({
     const form = useForm({
         warehouse_id: record?.warehouse_id ?? '',
         notes: record?.notes ?? '',
-        lines: record?.lines?.map(({ item_id, unit_id, quantity, unit_cost }) => ({ item_id, unit_id, quantity, unit_cost })) ?? [emptyLine()],
+        lines: record?.lines?.map(({ item_id, unit_id, quantity, unit_cost }) => ({
+            item_id,
+            unit_id,
+            quantity: formatDecimalInput(quantity),
+            unit_cost: formatDecimalInput(unit_cost),
+        })) ?? [emptyLine()],
     });
     const errors = form.errors as Record<string, string>;
     const disabled = readOnly || form.processing;
@@ -55,6 +61,29 @@ export function OpeningDialog({
                     onSubmit={(event) => {
                         event.preventDefault();
                         if (disabled) return;
+                        form.clearErrors();
+                        let invalid = false;
+                        const lines = form.data.lines.map((line, index) => {
+                            const quantity = parseDecimalInput(line.quantity);
+                            const unit_cost = parseDecimalInput(line.unit_cost);
+                            if (quantity === null) {
+                                invalid = true;
+                                form.setError(`lines.${index}.quantity`, 'Gunakan angka Indonesia, misalnya 2 atau 1,5; maksimal enam desimal.');
+                            }
+                            if (unit_cost === null) {
+                                invalid = true;
+                                form.setError(
+                                    `lines.${index}.unit_cost`,
+                                    'Gunakan rupiah Indonesia, misalnya 120.000 atau 120.000,5; maksimal enam desimal.',
+                                );
+                            }
+                            return { ...line, quantity: quantity ?? '', unit_cost: unit_cost ?? '' };
+                        });
+                        if (invalid) {
+                            toast.error('Periksa format kuantitas dan harga pokok.');
+                            return;
+                        }
+                        form.transform((data) => ({ ...data, lines }));
                         const config = {
                             preserveScroll: true,
                             onSuccess: () => {
@@ -211,7 +240,12 @@ export function OpeningDialog({
                                                 inputMode="decimal"
                                                 value={line.quantity}
                                                 onChange={(event) => change(index, { quantity: event.target.value })}
-                                                maxLength={21}
+                                                onBlur={() => {
+                                                    const value = parseDecimalInput(line.quantity);
+                                                    if (value !== null) change(index, { quantity: formatDecimalInput(value) });
+                                                }}
+                                                placeholder="1,5"
+                                                maxLength={25}
                                                 required
                                                 disabled={disabled}
                                             />
@@ -224,7 +258,12 @@ export function OpeningDialog({
                                                 inputMode="decimal"
                                                 value={line.unit_cost}
                                                 onChange={(event) => change(index, { unit_cost: event.target.value })}
-                                                maxLength={21}
+                                                onBlur={() => {
+                                                    const value = parseDecimalInput(line.unit_cost);
+                                                    if (value !== null) change(index, { unit_cost: formatDecimalInput(value) });
+                                                }}
+                                                placeholder="120.000"
+                                                maxLength={25}
                                                 required
                                                 disabled={disabled}
                                             />
