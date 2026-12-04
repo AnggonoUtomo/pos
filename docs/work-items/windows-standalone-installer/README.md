@@ -6,8 +6,12 @@ Target aktif 4 Desember 2026: minimum Windows 10 x64 versi 1809/build 17763
 dan Windows 11 x64. Permintaan Windows 8 dibatalkan user; penggantian lapisan
 desktop/deployment tidak dilanjutkan. .NET/WebView2 dan modul POS dipertahankan.
 [Kajian Windows 8](KAJIAN-WINDOWS-8.md) bukan acuan implementasi aktif.
-Kandidat baru memerlukan build/guard yang selaras; lifecycle Windows 10 bersih
-tidak dianggap lulus berdasarkan hasil kandidat lama pada VM Windows 11 Lite.
+Kandidat baru `POS-Setup-eac60f551570-win-x64.exe` sudah dibangun dengan guard
+Windows 10 yang selaras. Native 58 kasus, payload dan fixture runtime HTTPS
+PASS. Preflight host Windows 10 hanya meminta UAC, tidak lagi menolak OS.
+Lokasi/checksum ada pada [checklist](tasks.md#target-aktif-windows-10-x64-4-desember-2026).
+Lifecycle Windows 10 bersih tetap PENDING, tidak dianggap lulus berdasarkan
+hasil kandidat lama pada VM Windows 11 Lite. Tidak memasang POS pada PC toko.
 
 Disetujui untuk mulai Increment 1, 22 November 2026. Build privat/staging dan
 preflight dikerjakan; bukan izin deployment pada PC toko. Revisi user

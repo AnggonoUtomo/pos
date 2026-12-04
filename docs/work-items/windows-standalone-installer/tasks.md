@@ -15,14 +15,33 @@
   - Hasil: regresi baru mereproduksi penolakan Windows 10 sebelum perbaikan;
     harness `dotnet run --project deployment/windows/tests/Pos.Deployment.Tests`
     kemudian PASS 58 kasus. `git diff --check` PASS. Tidak mengubah OS/database.
-- [ ] Increment 2: bangun kandidat EXE privat baru dari source tersimpan.
+- [x] Increment 2: bangun kandidat EXE privat baru dari source tersimpan.
   - Acceptance: vendor pin tetap; source aplikasi/schema/frontend tidak berubah;
     checksum dan lokasi EXE dicatat; tidak memasang POS pada PC toko.
   - Verification: harness native, payload hash, fixture HTTPS dan compiler.
+  - Hasil: build source `eac60f5515705b19f9ab4b6b1b15c096a61c6c60` PASS;
+    tooling bersih, 58 kasus native PASS, 7.884 file reuse terverifikasi,
+    7.890 file payload baru terverifikasi, fixture HTTPS PASS, compiler exit 0.
+    Schema fingerprint tetap
+    `93b746adde3d66973702b8554993744f88ed864fa473a9b323a73891e2d85995`.
+  - EXE: `storage/app/private/windows-installer/builds/i-bdc371f94428/output/POS-Setup-eac60f551570-win-x64.exe`
+    (458.189.063 byte), disertai file `.sha256`.
+  - SHA256: `0e568efe9d28bb60336252a448ce22c82911b80679f45e19f025e28be154b164`;
+    dicocokkan ulang terhadap EXE hasil build.
+  - Bukti privat pada folder build yang sama: `build-report.json`,
+    `application-verification.json`, `isolated-runtime-verification.json`,
+    `windows10-preflight.json` dan `compiler.log`.
+    `buildVerified=true`, `installVerified=false`, `cleanWindows=PENDING`,
+    `signed=false` sesuai keputusan user tanpa signing.
 - [ ] Increment 3: verifikasi OS minimum secara bertahap tanpa QA modul berulang.
   - Acceptance: preflight host read-only tidak lagi menolak Windows 10; lifecycle
     instalasi Windows 10 bersih tetap terpisah dan tidak diwarisi dari VM Lite.
   - Verification: output preflight dan bukti instalasi bila lingkungan tersedia.
+  - Status parsial: preflight native pada host Windows 10 Enterprise build 19045
+    tidak lagi menolak OS. Exit 2 hanya karena proses non-admin, sesuai guard
+    UAC; `installationPerformed=false`, `databaseConnectionVerified=false`.
+    Lifecycle instalasi Windows 10 bersih tetap PENDING; tidak memasang POS
+    pada host. QA browser modul SKIPPED karena UI/alur bisnis tidak berubah.
 
 ### Kajian Windows 8: Tidak Dilanjutkan
 
@@ -61,7 +80,7 @@ dan menyebutnya kompatibel Windows 8. Belum ada perubahan source/runtime
 installer pada revisi kebutuhan ini. QA Lite yang lulus di bawah tetap berlaku
 hanya untuk kandidat sebelumnya, tidak diwariskan ke target baru.
 
-### Titik Lanjut Aktif, 4 Desember 2026
+### Bukti Kandidat Sebelumnya Pada Windows 11 Lite, 4 Desember 2026
 
 - **PASS aktual pada VM Lite terisolasi**: MySQL 8.4.13 manual, pemasangan
   payload EXE, WebView2 158.0.4370.45, wizard database/pemilik, migrasi,
