@@ -7,6 +7,12 @@ database serta kasir berjalan standalone pada satu PC, bukan klien LAN saja.
 Ini adalah target baru; bukan klaim kandidat EXE existing sudah mendukungnya.
 Arsitektur paket pengganti belum dipilih atau disetujui untuk implementasi.
 
+User kemudian menyetujui kajian pengganti desktop/setup/service. Hasil:
+[kajian Windows 8](KAJIAN-WINDOWS-8.md). Kandidat bersyarat adalah Inno +
+helper Win32/C++ + browser modern berdukungan legacy; belum ada komponen exact
+yang disetujui dibundel. CRT existing dan MySQL juga mempunyai batas vendor,
+sehingga kajian tidak boleh dianggap izin menurunkan guard dan langsung build.
+
 Penyebab penolakan existing: `installer/pos.iss` menetapkan
 `MinVersion=10.0.22000`, dan RuntimeDeployment/SetupWizard/preflight juga
 mensyaratkan Windows 11 x64. Desktop, setup dan service memakai .NET 10;

@@ -4,6 +4,14 @@
 
 ### Target Baru: Standalone Windows 8
 
+- [x] Izin kajian pengganti lapisan desktop/setup/service diterima.
+  - Acceptance: Laravel/React/MySQL/modul dan data POS dipertahankan; komponen
+    diajukan dengan bukti sebelum dipasang atau dibundel.
+  - Verification: persetujuan eksplisit user; bukan izin implementasi kandidat.
+- [x] Selesaikan kajian dokumenter komponen dan usulan jalur pengganti.
+  - Acceptance: membahas native helper/browser, CRT dan MySQL, serta membedakan
+    dukungan resmi, kandidat eksperimen dan runtime yang belum diverifikasi.
+  - Verification: [hasil kajian](KAJIAN-WINDOWS-8.md), sumber primer dan diff check.
 - [x] Konfirmasi kebutuhan: seluruh server, database dan kasir pada Windows 8.
   - Acceptance: bukan hanya klien yang mengakses server terpisah.
   - Verification: jawaban eksplisit user pada 4 Desember 2026.
@@ -14,6 +22,8 @@
   - Acceptance: tidak memakai runtime usang atau mengganti MySQL/stack secara
     diam-diam; revisi ADR bila keputusan desktop berubah.
   - Verification: matriks kompatibilitas dan persetujuan PLAN komponen.
+  - Status: kajian selesai; pilihan binary/CRT/browser, kelayakan MySQL pada
+    Windows 8, lingkungan uji dan persetujuan komponen masih terbuka.
 - [ ] Increment 2: implementasikan paket privat sesuai keputusan yang disetujui.
   - Acceptance: bootstrap, UI dan lifecycle kompatibel; modul/data POS utuh.
   - Verification: test terfokus tooling dan build kandidat; belum klaim OS PASS.

@@ -2,6 +2,12 @@
 
 ## Status
 
+Target baru 4 Desember 2026 adalah Windows 8 standalone penuh. User menyetujui
+kajian pengganti desktop/deployment; [hasil kajian](KAJIAN-WINDOWS-8.md) sudah
+tersedia. Kandidat native/browser masih bersyarat; CRT/MySQL dan runtime OS
+minimum belum terbukti. EXE existing tetap Windows 11 x64, bukan installer
+Windows 8 yang sudah diperbaiki. Source aplikasi/runtime belum diubah.
+
 Disetujui untuk mulai Increment 1, 22 November 2026. Build privat/staging dan
 preflight dikerjakan; bukan izin deployment pada PC toko. Revisi user
 23 November 2026: MySQL beserta alat backup dipasang manual oleh admin,
