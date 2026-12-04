@@ -2,6 +2,31 @@
 
 ## Status
 
+### Target Baru: Standalone Windows 8
+
+- [x] Konfirmasi kebutuhan: seluruh server, database dan kasir pada Windows 8.
+  - Acceptance: bukan hanya klien yang mengakses server terpisah.
+  - Verification: jawaban eksplisit user pada 4 Desember 2026.
+- [x] Telusuri penyebab penolakan kandidat dan catat revisi PLAN.
+  - Acceptance: guard installer/native dan dependensi .NET/WebView2 dijelaskan.
+  - Verification: source existing dan dokumentasi primer vendor; diff check.
+- [ ] Increment 1: sepakati matriks OS/CPU dan pengganti komponen deployment.
+  - Acceptance: tidak memakai runtime usang atau mengganti MySQL/stack secara
+    diam-diam; revisi ADR bila keputusan desktop berubah.
+  - Verification: matriks kompatibilitas dan persetujuan PLAN komponen.
+- [ ] Increment 2: implementasikan paket privat sesuai keputusan yang disetujui.
+  - Acceptance: bootstrap, UI dan lifecycle kompatibel; modul/data POS utuh.
+  - Verification: test terfokus tooling dan build kandidat; belum klaim OS PASS.
+- [ ] Increment 3: uji satu lifecycle pada OS minimum dan smoke OS host.
+  - Acceptance: install/login/HTTPS/reboot/backup/restore/repair/uninstall nyata.
+  - Verification: bukti runtime, exit code dan fingerprint; laporkan rentang
+    OS aktual, bukan hanya installer berhasil dibuka.
+
+Jangan sekadar menurunkan `MinVersion` atau membangun ulang kandidat existing
+dan menyebutnya kompatibel Windows 8. Belum ada perubahan source/runtime
+installer pada revisi kebutuhan ini. QA Lite yang lulus di bawah tetap berlaku
+hanya untuk kandidat sebelumnya, tidak diwariskan ke target baru.
+
 ### Titik Lanjut Aktif, 4 Desember 2026
 
 - **PASS aktual pada VM Lite terisolasi**: MySQL 8.4.13 manual, pemasangan

@@ -1,5 +1,46 @@
 # PLAN: Installer POS Windows Standalone
 
+## Revisi Target Windows 8, 4 Desember 2026
+
+User meminta minimum Windows 8 dan mengonfirmasi seluruh paket server,
+database serta kasir berjalan standalone pada satu PC, bukan klien LAN saja.
+Ini adalah target baru; bukan klaim kandidat EXE existing sudah mendukungnya.
+Arsitektur paket pengganti belum dipilih atau disetujui untuk implementasi.
+
+Penyebab penolakan existing: `installer/pos.iss` menetapkan
+`MinVersion=10.0.22000`, dan RuntimeDeployment/SetupWizard/preflight juga
+mensyaratkan Windows 11 x64. Desktop, setup dan service memakai .NET 10;
+WebView2 yang dibundel adalah versi 158. Menghapus guard saja tidak memenuhi
+kompatibilitas runtime.
+
+Urutan revisi yang diusulkan, sebelum mengubah executable:
+
+1. Tetapkan matriks Windows 8.0/8.1/10/11 dan arsitektur CPU. Kandidat existing
+   hanya x64; tidak menganggap Windows x86 otomatis termasuk dukungan baru.
+2. Tentukan pengganti shell/launcher/service .NET 10 dan engine desktop yang
+   benar-benar berjalan pada OS minimum serta mendukung UI Tailwind 4.
+   Jangan memilih WebView2 109 yang tidak menerima patch keamanan sebagai
+   solusi produksi otomatis. Penggantian keputusan ADR-022 memerlukan
+   persetujuan eksplisit dan revisi ADR setelah kandidat teknis jelas.
+3. Validasi kombinasi PHP 8.4, webserver, CRT, TLS, MySQL manual dan alat backup.
+   Pisahkan dukungan resmi vendor dari hasil kompatibilitas eksperimental.
+   MySQL tetap dipasang manual; tidak mengganti engine/versinya diam-diam.
+4. Setelah PLAN komponen disetujui, ubah hanya tooling deployment dan paket
+   runtime yang diperlukan. Tidak mengubah modul bisnis, schema, data toko,
+   framework Laravel/React, atau menurunkan stack aplikasi tanpa izin.
+5. Build kandidat privat, lalu satu alur install -> login -> reboot -> backup
+   dan restore -> repair/update -> uninstall pada OS minimum. Tambahkan smoke
+   test OS host yang dituju; jangan mengulang seluruh QA modul POS.
+6. Baru nyatakan rentang OS setelah executable/runtime/UI terbukti. Installer
+   lama dan bukti Lite tetap dipertahankan, bukan ditimpa atau disahkan ulang.
+
+Sumber batas komponen:
+- [.NET Windows](https://learn.microsoft.com/en-us/dotnet/core/install/windows).
+- [WebView2 pada Windows 7/8/8.1](https://blogs.windows.com/msedgedev/2022/12/09/microsoft-edge-and-webview2-ending-support-for-windows-7-and-windows-8-8-1/).
+- [Browser minimum Tailwind 4](https://tailwindcss.com/docs/compatibility).
+- [PHP Windows](https://www.php.net/manual/en/install.windows.manual.php).
+- [Platform MySQL](https://www.mysql.com/support/supportedplatforms/database.html).
+
 ## Status Dan Batas Izin
 
 Disetujui user untuk mulai Increment 1, 22 November 2026. Persetujuan mencakup

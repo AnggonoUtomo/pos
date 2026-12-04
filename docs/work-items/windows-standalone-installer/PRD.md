@@ -2,6 +2,12 @@
 
 ## Status
 
+Revisi kebutuhan 4 Desember 2026: user meminta minimum Windows 8 untuk seluruh
+paket standalone server/database/kasir, bukan sekadar klien LAN. Kandidat
+existing tetap Windows 11 x64; perubahan komponen desktop/runtime memerlukan
+PLAN dan persetujuan. Detail ada pada [revisi PLAN](plan.md#revisi-target-windows-8-4-desember-2026).
+Belum ada janji dukungan Windows 8 atau perubahan executable.
+
 Kebutuhan dan PLAN diterima untuk mulai Increment 1, 22 November 2026.
 Distribusi aplikasi tertutup dipilih user. Revisi 23 November 2026: MySQL
 dipasang manual oleh admin, bukan bagian bundel; pengajuan Oracle dihentikan.
