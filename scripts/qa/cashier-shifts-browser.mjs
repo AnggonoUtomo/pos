@@ -64,11 +64,8 @@ try {
     // Reload does not persist an unheld cart; verify dialog alone keeps the current cart.
     await page.getByLabel('Scan barcode', { exact: true }).fill('DEMO-CCTV-IP-2MP-UNIT'); await page.getByLabel('Scan barcode', { exact: true }).press('Enter');
     await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).waitFor();
-    for (const name of ['Klasik', 'Visual']) {
-        await page.getByRole('radio', { name: `Tampilan ${name}`, exact: true }).click();
-        await page.getByRole('button', { name: 'Shift aktif', exact: true }).click(); await page.getByLabel('Uang fisik terhitung', { exact: true }).waitFor();
-        await page.getByRole('button', { name: 'Batal', exact: true }).click(); assert.equal(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).inputValue(), '1');
-    }
+    await page.getByRole('button', { name: 'Shift aktif', exact: true }).click(); await page.getByLabel('Uang fisik terhitung', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Batal', exact: true }).click(); assert.equal(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).inputValue(), '1');
     await page.getByRole('button', { name: 'Periksa keranjang', exact: true }).click(); await page.getByText('Terperiksa', { exact: true }).waitFor();
     await page.getByRole('button', { name: /^Pembayaran/ }).click();
     await page.getByRole('button', { name: 'Bayar dan posting', exact: true }).click();
@@ -83,7 +80,7 @@ try {
     await page.goto(`${url}/sales/cashier-shifts`); await page.getByText('Menunggu review', { exact: true }).waitFor(); await shot('history-tablet');
     const detail = await (await page.request.get(`${url}/pos/shifts/${current.active.id}`)).json();
     assert.equal(detail.shift.opening_balance, '500000.000000'); assert.equal(detail.summary.invoice_count, 1); assert.equal(detail.shift.review_status, 'pending');
-    checks.push('Both POS views retain cart across shift dialogs; paid checkout bound to shift; discrepancy closes/releases drawer PASS');
+    checks.push('POS Visual retains cart across shift dialogs; paid checkout bound to shift; discrepancy closes/releases drawer PASS');
     await context.close();
     const admin = await browser.newContext({ viewport: { width: 1440, height: 1000 } }); await admin.route('https://fonts.bunny.net/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
     page = await admin.newPage(); page.on('pageerror', (error) => errors.push(error.message)); await login('qa-manager@example.test');

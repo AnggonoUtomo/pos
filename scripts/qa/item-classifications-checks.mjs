@@ -61,8 +61,6 @@ export async function checkItemClassifications({ page, url, shot, checks }) {
     assert.equal(await cart.getByRole('textbox', { name: /^Kuantitas / }).inputValue(), '1');
     assert((await page.getByTestId('catalog-scroll').boundingBox()).height > 180);
     await shot('pos-classifications-tablet');
-    await page.getByLabel('Tampilan Klasik', { exact: true }).click();
-    await shot('pos-classifications-classic-tablet');
     await page.getByLabel('Scan barcode', { exact: true }).fill('DEMO-CCTV-IP-2MP');
     await page.getByLabel('Scan barcode', { exact: true }).press('Enter');
     await page.waitForFunction(() => [...document.querySelectorAll('input')].some((input) => input.getAttribute('aria-label')?.startsWith('Kuantitas ') && input.value === '2'));
@@ -78,5 +76,5 @@ export async function checkItemClassifications({ page, url, shot, checks }) {
     assert.equal(await purchase.getByLabel('Catatan', { exact: true }).inputValue(), 'Draft tetap utuh');
     await purchase.getByRole('button', { name: 'Batal', exact: true }).click();
     checks.push('Category/brand CRUD, restore, used-reference guard, item assignments/price preservation, search filters, F1/shortcuts, desktop/tablet PASS');
-    checks.push('POS visual/classic filters preserve cart; barcode ignores catalog filter; purchase quick-create choices/cancel preserve draft; stock/FIFO/payment/invoice fingerprints unchanged PASS');
+    checks.push('POS Visual filters preserve cart; barcode ignores catalog filter; purchase quick-create choices/cancel preserve draft; stock/FIFO/payment/invoice fingerprints unchanged PASS');
 }

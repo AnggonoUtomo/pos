@@ -2,7 +2,7 @@
 
 Shift adalah sesi kerja satu kasir pada satu laci kas. Semua pembayaran POS
 baru, termasuk pembayaran sepenuhnya non-tunai, harus mempunyai shift aktif.
-Panduan ini berlaku untuk tampilan POS Klasik dan Visual.
+Panduan ini berlaku untuk tampilan POS Visual.
 
 ## 1. Persiapan Admin / Keuangan
 

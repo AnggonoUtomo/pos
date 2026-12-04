@@ -42,7 +42,7 @@ export default {
         },
     ],
     notes: [
-        'Klasik dan Visual memakai operasi yang sama. Semua checkout baru wajib shift, termasuk seluruh pembayaran non-tunai.',
+        'POS memakai katalog Visual bergambar. Semua checkout baru wajib shift, termasuk seluruh pembayaran non-tunai.',
         'Jika hasil pembayaran belum pasti, gunakan pemulihan yang sama dan periksa riwayat; jangan membuat penjualan atau menerima uang dua kali.',
         'Stok tidak boleh minus. Maksimal satu baris Tunai; hanya Tunai menghasilkan kembalian. Reload bukan penyimpanan keranjang: gunakan Tahan.',
     ],

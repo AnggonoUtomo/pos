@@ -62,7 +62,7 @@ frontend/dependency baru.
 `node scripts/qa/page-guide-browser.mjs` memakai QA_PLAYWRIGHT_MODULE existing,
 Chrome terpasang, fixture MVP SQLite disposable dan cache/view testing terpisah.
 Memeriksa lazy chunk, F1/Escape/fokus, pergantian halaman, tidak reload/mutasi,
-form belum disimpan, keranjang Klasik/Visual, scroll sheet, desktop/tablet,
+form belum disimpan, keranjang POS Visual, scroll sheet, desktop/tablet,
 dark/reduced motion dan error/retry. `QA_GUIDE_CONTINUE=pos` atau `finance` hanya
 mengulang bagian tersebut dan sesudahnya bila pemeriksaan sebelumnya sudah lulus.
 Screenshot/report berada di folder ignored storage/framework/testing. Browser
@@ -1156,7 +1156,7 @@ menguji REPEATABLE READ snapshot stale, referensi soft-deleted, current active
 read, peer lock timeout serta cleanup. Jangan mengganti targetnya ke DB toko.
 
 QA_ITEM_CLASSIFICATIONS=1 pada workspace-tables-charts-browser.mjs menguji
-master CRUD/restore/used guard, Barang/filter, POS Klasik/Visual, scan di luar
+master CRUD/restore/used guard, Barang/filter, POS Visual, scan di luar
 filter dan quick-create pembelian pada desktop/tablet. QA_PLAYWRIGHT_MODULE
 memakai library existing; QA_DEVTOOLS_ENTRY opsional memakai bin MCP cached
 terisolasi. Fingerprint transaksi/stok/FIFO/Finance wajib identik. Fixture

@@ -59,13 +59,12 @@ export async function checkPosCatalogPerformance({ page, checks, artifacts, imag
     assert(previewBytes < originalBytes);
     const size = await camera().getByRole('img', { name: 'Kamera IP 2MP', exact: true }).evaluate((img) => ({ width: img.naturalWidth, height: img.naturalHeight }));
     assert(size.width <= 640 && size.height <= 640);
-    for (const [view, viewport] of [['Visual', { width: 1440, height: 900 }], ['Klasik', { width: 1024, height: 768 }]]) {
+    for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['tablet', { width: 1024, height: 768 }]]) {
         await page.setViewportSize(viewport);
-        await page.getByLabel(`Tampilan ${view}`, { exact: true }).click();
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await page.screenshot({ path: path.join(artifacts, `catalog-performance-${view.toLowerCase()}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(artifacts, `catalog-performance-${name}.png`), fullPage: true });
     }
     page.off('request', track);
     checks.push(`Pencarian POS: 0 request untuk 1-2 karakter, 1 request/burst, debounce >=280 ms, abort/stale dan kartu/gambar stabil PASS`);
-    checks.push(`Upload 1600x1200: original ${originalBytes} byte -> WebP ${size.width}x${size.height}, ${previewBytes} byte; Visual desktop/Klasik tablet PASS`);
+    checks.push(`Upload 1600x1200: original ${originalBytes} byte -> WebP ${size.width}x${size.height}, ${previewBytes} byte; Visual desktop/tablet PASS`);
 }

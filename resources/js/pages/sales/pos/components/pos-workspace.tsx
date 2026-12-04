@@ -2,10 +2,8 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { LayoutGrid, ShoppingBasket } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
-import type { WorkspaceView } from '../lib/workspace';
 
 export function PosWorkspace({
-    view,
     locked,
     count,
     scanner,
@@ -14,7 +12,6 @@ export function PosWorkspace({
     cart,
     summary,
 }: {
-    view: WorkspaceView;
     locked: boolean;
     count: number;
     scanner: ReactNode;
@@ -24,7 +21,6 @@ export function PosWorkspace({
     summary: ReactNode;
 }) {
     const [pane, setPane] = useState('catalog');
-    const visual = view === 'visual';
     useEffect(() => {
         const focusCatalog = (event: KeyboardEvent) => {
             if (event.altKey && event.key.toLowerCase() === 'f' && !document.querySelector('[role="dialog"]')) {
@@ -37,13 +33,8 @@ export function PosWorkspace({
     }, []);
     return (
         <div className="flex min-h-0 flex-1 flex-col">
-            <div
-                className={cn(
-                    'shrink-0 border-b border-[var(--app-border)] bg-[var(--app-panel)]',
-                    visual && 'grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(12rem,0.8fr)_minmax(0,1.5fr)]',
-                )}
-            >
-                <div className={cn('px-4 py-2', !visual && 'max-w-lg')}>{scanner}</div>
+            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)] border-b border-[var(--app-border)] bg-[var(--app-panel)] md:grid-cols-[minmax(12rem,0.8fr)_minmax(0,1.5fr)]">
+                <div className="px-4 py-2">{scanner}</div>
                 <fieldset disabled={locked} className="min-w-0">
                     {context}
                 </fieldset>
@@ -66,10 +57,7 @@ export function PosWorkspace({
             </ToggleGroup>
             <fieldset
                 disabled={locked}
-                className={cn(
-                    'grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1',
-                    visual ? 'md:grid-cols-[minmax(0,1.5fr)_minmax(21rem,1fr)]' : 'md:grid-cols-[minmax(0,1.1fr)_minmax(21rem,1fr)]',
-                )}
+                className="grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-1 md:grid-cols-[minmax(0,1.5fr)_minmax(21rem,1fr)]"
             >
                 <div className={cn('min-h-0 min-w-0 flex-col md:flex', pane === 'catalog' ? 'flex' : 'hidden')}>{catalog}</div>
                 <div

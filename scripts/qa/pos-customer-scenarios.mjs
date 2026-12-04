@@ -8,17 +8,16 @@ export async function checkCustomerAutocomplete(page, artifacts, checks) {
     await page.getByRole('button', { name: 'Periksa keranjang', exact: true }).click();
     await page.getByText('Terperiksa', { exact: true }).waitFor();
     const oldTotal = await page.getByTestId('cart-total').innerText();
-    for (const [view, width, height] of [
-        ['Visual', 1440, 900],
-        ['Klasik', 1024, 768],
+    for (const [viewport, width, height] of [
+        ['desktop', 1440, 900],
+        ['tablet', 1024, 768],
     ]) {
         await page.setViewportSize({ width, height });
-        await page.getByRole('radio', { name: `Tampilan ${view}`, exact: true }).click();
         await customer.fill('  demo-inst  ');
         await page.getByRole('option', { name: 'Installer CCTV Demo', exact: true }).waitFor();
         assert.equal(await page.getByRole('option').count(), 1);
         assert.match(await page.getByRole('listbox').innerText(), /DEMO-INSTALLER/);
-        await page.screenshot({ path: path.join(artifacts, `customer-${view.toLowerCase()}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(artifacts, `customer-${viewport}.png`), fullPage: true });
         const box = await page.getByRole('listbox').boundingBox();
         assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1);
         await customer.press('Escape');
@@ -29,7 +28,7 @@ export async function checkCustomerAutocomplete(page, artifacts, checks) {
         assert.equal(await page.getByRole('option').count(), 0);
         await customer.press('Escape');
         assert.equal(await customer.inputValue(), 'Pelanggan Umum');
-        checks.push(`${view}: code search, empty results, cancellation, quote unchanged and dropdown framing PASS`);
+        checks.push(`Visual ${viewport}: code search, empty results, cancellation, quote unchanged and dropdown framing PASS`);
     }
     await customer.fill('installer cctv');
     await page.getByRole('option', { name: 'Installer CCTV Demo', exact: true }).waitFor();

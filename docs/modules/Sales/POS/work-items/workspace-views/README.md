@@ -2,6 +2,9 @@
 
 Status: selesai, verifikasi terfokus lulus; hasil pada [checklist](tasks.md).
 
+Baseline terbaru 5 Desember 2026 memakai Visual saja; fitur dua view pada
+catatan di bawah merupakan scope historis. Lihat [penghapusan Klasik](../visual-only/README.md).
+
 Permintaan 28 Oktober 2026: pertahankan tampilan Klasik dan tambahkan Visual
 berdasarkan referensi user (katalog bergambar di kiri, keranjang di kanan).
 Keduanya memakai state dan operasi transaksi yang sama, tanpa navigasi ulang.

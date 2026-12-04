@@ -15,7 +15,7 @@ Panduan tambahan: [Gambar dan barcode barang](GAMBAR-BARANG.md) dan
 PDF global/per-role versi sebelumnya; PDF tersebut belum memuat kedua tambahan.
 Tambahan operasional: [Barcode scanner dan cetak label](BARCODE-SCANNER.md),
 juga belum digabungkan ke PDF global/per-role tersebut.
-Pilihan workspace: [Klasik dan Visual](TAMPILAN-POS.md), termasuk default
+Workspace: [Tampilan POS Visual](TAMPILAN-POS.md), termasuk default
 gudang/pelanggan dan panel tablet; belum digabungkan ke PDF tersebut.
 Keuangan: [Buku Kas](BUKU-KAS.md), saldo awal, mutasi, transfer dan pembalik;
 belum digabungkan ke PDF global/per-role tersebut.

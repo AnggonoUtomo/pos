@@ -49,7 +49,7 @@ const password = randomBytes(32).toString('hex');
 const fixture = spawnSync('php', ['tests/Browser/parties-fixture.php'], {
     cwd: root,
     env,
-    input: JSON.stringify({ password, inventory_demo: true, checkout_demo: true, barcode_demo: true }),
+    input: JSON.stringify({ password, inventory_demo: true, checkout_demo: true, barcode_demo: true, shift_demo: true }),
     encoding: 'utf8',
     windowsHide: true,
 });
@@ -83,6 +83,7 @@ try {
     }
     browser = await chromium.launch({ headless: true, channel: 'chrome' });
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem('pos.workspace.view', 'classic'));
     await context.route('https://fonts.bunny.net/**', (route) => route.fulfill({ contentType: 'text/css', body: '' }));
     page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
@@ -92,10 +93,6 @@ try {
     const choose = async (label, name) => {
         await page.getByLabel(label, { exact: true }).click();
         await page.getByRole('option', { name, exact: true }).click();
-    };
-    const switchView = async (name) => {
-        await page.getByRole('radio', { name: `Tampilan ${name}`, exact: true }).click();
-        assert.equal(await page.locator('main').getAttribute('data-pos-view'), name === 'Visual' ? 'visual' : 'classic');
     };
     const shot = async (name) => {
         const metrics = await page.evaluate(() => {
@@ -126,12 +123,22 @@ try {
     await page.waitForURL('**/dashboard');
     await page.goto(`${url}/pos`);
     await page.getByRole('button', { name: 'Tambah Kamera IP 2MP', exact: true }).waitFor();
-    assert.match(await page.getByLabel('Gudang', { exact: true }).innerText(), /Gudang Utama/);
+    assert.match(await page.getByLabel('Gudang', { exact: true }).inputValue(), /Gudang Utama/);
     if (process.env.QA_POS_WORKSPACE_FOCUS === 'customer') {
         await checkCustomerAutocomplete(page, artifacts, checks);
     } else {
         assert.match(await page.getByLabel('Pelanggan', { exact: true }).inputValue(), /Pelanggan Umum/);
         assert.equal(await page.locator('main').getAttribute('data-pos-view'), 'visual');
+        assert.equal(await page.getByRole('group', { name: 'Tampilan POS', exact: true }).count(), 0);
+        assert.equal(await page.getByRole('radio', { name: /^Tampilan / }).count(), 0);
+        await page.reload();
+        await page.getByRole('button', { name: 'Tambah Kamera IP 2MP', exact: true }).waitFor();
+        assert.equal(await page.locator('main').getAttribute('data-pos-view'), 'visual');
+        checks.push('Preferensi classic lama diabaikan sebelum/sesudah reload; pemilih view tidak ada PASS');
+        await page.getByRole('button', { name: 'Buka shift', exact: true }).click();
+        await choose('Laci kas', 'CASH-DEMO · Kas Toko Demo');
+        await page.getByRole('button', { name: 'Mulai shift', exact: true }).click();
+        await page.getByRole('dialog').waitFor({ state: 'detached' });
         console.log('PASS: default Visual, Gudang Utama, pelanggan Eceran.');
         const scan = page.getByLabel('Scan barcode', { exact: true });
         await scan.fill('DEMO-CCTV-IP-2MP-UNIT');
@@ -147,59 +154,46 @@ try {
         console.log('PASS: scan dan pemeriksaan keranjang.');
         const total = await page.getByTestId('cart-total').innerText();
         await shot('visual-desktop');
-        await switchView('Klasik');
         assert.equal(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).inputValue(), '2');
         assert.equal(await page.getByLabel('Nilai diskon', { exact: true }).inputValue(), '1.000');
         assert.equal(await page.getByLabel('Pajak (%)', { exact: true }).inputValue(), '1');
         assert.equal(await page.getByTestId('cart-total').innerText(), total);
-        await shot('classic-desktop');
         for (const size of [
             { width: 1024, height: 768 },
             { width: 768, height: 1024 },
         ]) {
             await page.setViewportSize(size);
-            await shot(`classic-${size.width}`);
-            await switchView('Visual');
             await shot(`visual-${size.width}`);
-            await switchView('Klasik');
+            assert.equal(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).inputValue(), '2');
+            assert.equal(await page.getByTestId('cart-total').innerText(), total);
         }
         await page.getByRole('button', { name: 'Tahan', exact: true }).click();
-        await page.getByLabel('Label keranjang (opsional)', { exact: true }).fill('QA dua tampilan');
+        await page.getByLabel('Label keranjang (opsional)', { exact: true }).fill('QA Visual');
         await page.getByRole('button', { name: 'Simpan tertahan', exact: true }).click();
         await page.getByRole('dialog').waitFor({ state: 'detached' });
         await page.reload();
         await page.getByRole('button', { name: 'Tertahan', exact: true }).click();
-        assert.equal(await page.locator('main').getAttribute('data-pos-view'), 'classic');
-        await page.getByRole('button', { name: 'Panggil QA dua tampilan', exact: true }).click();
+        assert.equal(await page.locator('main').getAttribute('data-pos-view'), 'visual');
+        await page.getByRole('button', { name: 'Panggil QA Visual', exact: true }).click();
         await page.getByRole('dialog').waitFor({ state: 'detached' });
         assert.equal(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).inputValue(), '2');
         assert.equal(await page.getByTestId('cart-total').innerText(), total);
-        await switchView('Visual');
         await page.getByRole('button', { name: 'Pembayaran', exact: true }).click();
         await page.getByLabel('Nominal 1', { exact: true }).waitFor();
         await page.keyboard.press('Escape');
         await page.getByRole('dialog').waitFor({ state: 'detached' });
         await choose('Gudang', 'Gudang Tambahan');
         await choose('Pelanggan', 'Installer CCTV Demo');
-        await switchView('Klasik');
-        assert.match(await page.getByLabel('Gudang', { exact: true }).innerText(), /Gudang Tambahan/);
+        assert.match(await page.getByLabel('Gudang', { exact: true }).inputValue(), /Gudang Tambahan/);
         assert.match(await page.getByLabel('Pelanggan', { exact: true }).inputValue(), /Installer CCTV Demo/);
         checks.push(
-            'Default, scan burst, view switch preserves cart/pricing/quote, preference reload, hold/recall, payment dialog and manual context PASS',
+            'Visual: default, scan burst, cart/pricing/quote, resize/reload, hold/recall, payment dialog and manual context PASS',
         );
-        await page.setViewportSize({ width: 640, height: 960 });
-        await switchView('Visual');
-        await page.getByRole('radio', { name: /Keranjang \(1\)/ }).click();
-        assert(await page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true }).isVisible());
         await page.keyboard.press('Alt+f');
         await page.getByLabel('Cari barang', { exact: true }).waitFor({ state: 'visible' });
         assert(await page.getByLabel('Cari barang', { exact: true }).evaluate((node) => node === document.activeElement));
-        await page.getByRole('radio', { name: /Keranjang \(1\)/ }).click();
-        await page.getByRole('radio', { name: 'Barang', exact: true }).click();
-        assert(await page.getByLabel('Cari barang', { exact: true }).isVisible());
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await page.screenshot({ path: path.join(artifacts, 'visual-narrow.png'), fullPage: true });
-        checks.push('Narrow tablet panel switching retains cart without overflow PASS');
+        checks.push('Alt+F focuses catalog; desktop/tablet without overflow PASS');
     }
     assert.equal(verify().ledger, baseline.ledger, 'No stock/finance ledger changes');
     assert.deepEqual(errors, []);

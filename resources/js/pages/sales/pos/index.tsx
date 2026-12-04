@@ -5,11 +5,10 @@ import { PageGuide } from '@/components/shared/page-guide/page-guide';
 import { ThemeMenu } from '@/components/theme-menu';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { WorkspaceShortcutDropdown } from '@/components/workspace-shortcuts';
 import { usePermission } from '@/hooks/use-permission';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft, ClipboardList, History, LayoutGrid, List, PauseCircle, ReceiptText, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ClipboardList, History, PauseCircle, ReceiptText, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { CartPanel } from './components/cart-panel';
@@ -29,7 +28,7 @@ import { checkoutKey } from './lib/checkout-key';
 import { localDecimal, parsePricingAmount, parseQuantity } from './lib/decimal';
 import { parsePaymentAmount } from './lib/payment';
 import { PosRequestError, posRequest } from './lib/request';
-import { initialPosContext, workspaceView, workspaceViewKey, type WorkspaceView } from './lib/workspace';
+import { initialPosContext } from './lib/workspace';
 import { ShiftControl } from './shifts/components/shift-control';
 import { useShiftContext } from './shifts/hooks/use-shift-context';
 import type {
@@ -48,24 +47,6 @@ import type {
 export default function PosIndex({ warehouses, customers, classificationOptions }: PosPageProps) {
     const [warehouseId, setWarehouseId] = useState(() => initialPosContext(warehouses, customers).warehouseId);
     const [customerId, setCustomerId] = useState(() => initialPosContext(warehouses, customers).customerId);
-    const [view, setView] = useState<WorkspaceView>('visual');
-    useEffect(() => {
-        try {
-            setView(workspaceView(localStorage.getItem(workspaceViewKey)));
-        } catch {
-            // Storage can be disabled; the workspace remains usable without it.
-        }
-    }, []);
-    const changeView = (value: string) => {
-        if (!value) return;
-        const next = workspaceView(value);
-        setView(next);
-        try {
-            localStorage.setItem(workspaceViewKey, next);
-        } catch {
-            // Preference persistence is optional, not transaction persistence.
-        }
-    };
     const [query, setQuery] = useState('');
     const [page, setPage] = useState(1);
     const [categoryId, setCategoryId] = useState('');
@@ -332,31 +313,13 @@ export default function PosIndex({ warehouses, customers, classificationOptions 
     return (
         <>
             <Head title="POS" />
-            <main data-pos-view={view} className="text-foreground flex h-dvh min-h-[32rem] flex-col overflow-hidden bg-[var(--app-workspace)]">
+            <main data-pos-view="visual" className="text-foreground flex h-dvh min-h-[32rem] flex-col overflow-hidden bg-[var(--app-workspace)]">
                 <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] bg-[var(--app-topbar)] px-4 py-2">
                     <div className="flex items-center gap-3">
                         <div className="bg-primary-solid text-primary-solid-foreground flex size-9 items-center justify-center rounded-md">
                             <AppLogoIcon className="size-5 fill-current" />
                         </div>
                         <h1 className="text-lg font-semibold">POS</h1>
-                        <ToggleGroup
-                            type="single"
-                            value={view}
-                            onValueChange={changeView}
-                            disabled={locked || busy || paymentOpen}
-                            aria-label="Tampilan POS"
-                            variant="outline"
-                            size="sm"
-                        >
-                            <ToggleGroupItem value="classic" aria-label="Tampilan Klasik">
-                                <List className="mr-1 size-4 text-sky-600 dark:text-sky-300" />
-                                Klasik
-                            </ToggleGroupItem>
-                            <ToggleGroupItem value="visual" aria-label="Tampilan Visual">
-                                <LayoutGrid className="mr-1 size-4 text-teal-600 dark:text-teal-300" />
-                                Visual
-                            </ToggleGroupItem>
-                        </ToggleGroup>
                     </div>
                     <div className="flex flex-wrap items-center justify-end gap-2">
                         <CommandPalette />
@@ -484,7 +447,6 @@ export default function PosIndex({ warehouses, customers, classificationOptions 
                     </p>
                 )}
                 <PosWorkspace
-                    view={view}
                     locked={locked}
                     count={lines.length}
                     scanner={
@@ -497,7 +459,6 @@ export default function PosIndex({ warehouses, customers, classificationOptions 
                     }
                     context={
                         <SaleContextBar
-                            compact={view === 'visual'}
                             disabled={locked}
                             warehouses={warehouses}
                             customers={customers}
@@ -526,7 +487,6 @@ export default function PosIndex({ warehouses, customers, classificationOptions 
                                 else setBrandId(id);
                                 setPage(1);
                             }}
-                            visual={view === 'visual'}
                             items={result?.items ?? []}
                             query={query}
                             page={page}

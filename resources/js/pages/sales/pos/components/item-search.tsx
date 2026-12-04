@@ -3,7 +3,6 @@ import { ItemImage } from '@/components/shared/item-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
 import type { ClassificationOptions } from '@/pages/inventory/items/types';
 import { ChevronLeft, ChevronRight, LoaderCircle, PackagePlus, Search } from 'lucide-react';
 import { useState } from 'react';
@@ -11,26 +10,16 @@ import { canSearchCatalog, minimumCatalogSearchLength } from '../lib/catalog-sea
 import { hasStock, localDecimal, money } from '../lib/decimal';
 import type { PosItem } from '../types';
 
-function CatalogItem({
-    item,
-    onAdd,
-    visual,
-    loading,
-}: {
-    item: PosItem;
-    onAdd: (item: PosItem, unitId: string) => void;
-    visual: boolean;
-    loading: boolean;
-}) {
+function CatalogItem({ item, onAdd, loading }: { item: PosItem; onAdd: (item: PosItem, unitId: string) => void; loading: boolean }) {
     const [unitId, setUnitId] = useState(item.units.find((row) => row.id === item.base_unit_id)?.id ?? item.units[0]?.id);
     const unit = item.units.find((row) => row.id === unitId) ?? item.units[0];
     const available = hasStock(item.stock) && unit?.price !== null;
     return (
         <article className="flex min-w-0 flex-col gap-3 rounded-md border border-[var(--app-border)] bg-[var(--app-panel-strong)] p-3">
-            <div className={cn('flex min-w-0 gap-3', visual ? 'flex-col' : 'items-center')}>
-                <ItemImage src={item.image_url ?? null} name={item.name} className={visual ? 'h-24 w-full rounded-sm' : 'size-16'} />
+            <div className="flex min-w-0 flex-col gap-3">
+                <ItemImage src={item.image_url ?? null} name={item.name} className="h-24 w-full rounded-sm" />
                 <div className="min-w-0">
-                    <h3 className={cn('text-sm font-semibold break-words', visual && 'line-clamp-2 min-h-10')} title={item.name}>
+                    <h3 className="line-clamp-2 min-h-10 text-sm font-semibold break-words" title={item.name}>
                         {item.name}
                     </h3>
                     <p className="text-muted-foreground text-xs break-all">{item.sku}</p>
@@ -85,7 +74,6 @@ export function ItemSearch({
     onAdd,
     onBarcode,
     onRetry,
-    visual = false,
     classificationOptions,
     categoryId,
     brandId,
@@ -103,7 +91,6 @@ export function ItemSearch({
     onAdd: (item: PosItem, unitId: string) => void;
     onBarcode: () => void;
     onRetry: () => void;
-    visual?: boolean;
     classificationOptions: ClassificationOptions;
     categoryId: string;
     brandId: string;
@@ -111,8 +98,8 @@ export function ItemSearch({
 }) {
     return (
         <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Katalog barang" aria-busy={loading}>
-            <div className={cn('workspace-filters workspace-filters-compact shrink-0 space-y-2', visual ? 'p-3' : 'p-4')}>
-                <Label htmlFor="pos-search" className={visual ? 'sr-only' : ''}>
+            <div className="workspace-filters workspace-filters-compact shrink-0 space-y-2 p-3">
+                <Label htmlFor="pos-search" className="sr-only">
                     Cari barang
                 </Label>
                 <div className="relative">
@@ -171,9 +158,9 @@ export function ItemSearch({
                         </Button>
                     </div>
                 ) : items.length ? (
-                    <div className={cn('grid gap-3', visual ? 'grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'xl:grid-cols-2')}>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
                         {items.map((item) => (
-                            <CatalogItem key={item.id} item={item} onAdd={onAdd} visual={visual} loading={loading} />
+                            <CatalogItem key={item.id} item={item} onAdd={onAdd} loading={loading} />
                         ))}
                     </div>
                 ) : (

@@ -1,6 +1,6 @@
-# Pilihan Tampilan POS
+# Tampilan POS Visual
 
-Panduan tambahan kasir, 28 Oktober 2026. Buka menu POS setelah login.
+Panduan tambahan kasir, diperbarui 5 Desember 2026. Buka menu POS setelah login.
 
 ## 1. Periksa Pilihan Awal
 
@@ -18,17 +18,13 @@ sebelumnya. Ketikan bebas bukan pelanggan baru dan tidak mengubah harga
 sebelum hasil dipilih. Setelah memilih pelanggan berbeda, klik **Periksa
 keranjang** kembali; isi barang tetap dipertahankan.
 
-## 2. Pilih Klasik Atau Visual
+## 2. Gunakan Katalog Visual
 
-- **Klasik:** katalog berupa kartu daftar, mengikuti pola POS sebelumnya.
-- **Visual:** katalog berupa tile bergambar, dengan ruang katalog lebih luas
-  dan keranjang di sebelah kanan pada desktop/tablet.
-
-Klik pilihan di sebelah judul POS. Barang, satuan, jumlah, diskon, pajak,
-gudang, pelanggan dan hasil pemeriksaan tidak dibuang ketika berpindah tampilan.
-Pilihan tampilan diingat pada browser ini bila penyimpanan browser tersedia.
-Preferensi tampilan bukan penyimpanan keranjang: gunakan **Tahan** untuk
-menyimpan transaksi yang belum dibayar sebelum menutup/reload halaman.
+POS memakai satu tampilan Visual: katalog berupa tile bergambar, dengan ruang
+katalog lebih luas dan keranjang di sebelah kanan pada desktop/tablet.
+Tidak ada pilihan tampilan lain; preferensi tampilan lama di browser diabaikan.
+Gunakan **Tahan** untuk menyimpan transaksi yang belum dibayar sebelum
+menutup atau memuat ulang halaman; reload tidak menyimpan keranjang biasa.
 
 Pada layar lebih sempit, pilih **Barang** atau **Keranjang** di atas panel.
 Katalog dan daftar keranjang memiliki scroll sendiri. Foto berasal dari master

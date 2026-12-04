@@ -175,13 +175,10 @@ try {
         const quantity = page.getByLabel('Kuantitas Kamera IP 2MP', { exact: true });
         await quantity.waitFor();
         await quantity.fill('2');
-        for (const view of ['Klasik', 'Visual']) {
-            await page.getByRole('radio', { name: `Tampilan ${view}`, exact: true }).click();
-            await openGuide('Panduan POS');
-            await closeGuide();
-            assert.equal(await quantity.inputValue(), '2');
-            assert.equal(await page.locator('[data-page-guide-trigger="floating"]').count(), 0);
-        }
+        await openGuide('Panduan POS');
+        await closeGuide();
+        assert.equal(await quantity.inputValue(), '2');
+        assert.equal(await page.locator('[data-page-guide-trigger="floating"]').count(), 0);
         await page.setViewportSize({ width: 1024, height: 768 });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await openGuide('Panduan POS');
@@ -190,7 +187,7 @@ try {
         await closeGuide();
         assert.equal(await quantity.inputValue(), '2');
         assert(await page.getByRole('button', { name: 'Tambah Kamera IP 2MP', exact: true }).isVisible());
-        checks.push('Both POS views retain scanned cart; inline toolbar, tablet framing and reduced motion PASS');
+        checks.push('POS Visual retains scanned cart; inline toolbar, tablet framing and reduced motion PASS');
     }
 
     await page.setViewportSize({ width: 1024, height: 768 });

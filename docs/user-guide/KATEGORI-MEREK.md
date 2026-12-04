@@ -33,7 +33,7 @@ klasifikasi tidak mengubah harga, stok, HPP/FIFO atau transaksi posted.
 - Di daftar Barang, gabungkan filter kategori/merek dengan pencarian SKU,
   nama atau barcode. Pilih Semua untuk melepas filter. Filter/ukuran halaman
   kembali ke halaman pertama dan pilihan lain tetap dipertahankan.
-- Di katalog POS Klasik maupun Visual, pilih kategori/merek di bawah Cari
+- Di katalog POS Visual, pilih kategori/merek di bawah Cari
   barang. Keranjang yang sudah diisi tidak dihapus saat filter berganti.
 - Scan barcode mencari langsung tanpa dibatasi filter katalog. Harga tetap
   mengikuti satuan dan level pelanggan; stok diperiksa sistem seperti biasa.
