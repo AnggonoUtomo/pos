@@ -16,7 +16,7 @@ class UpdateCompanySettings
 
     public function handle(array $input, ?int $actorId, ?CompanyLogoUpload $logo = null): void
     {
-        if (array_diff(array_keys($input), ['name', 'address', 'phone', 'receipt_footer', 'version', 'remove_logo'])) {
+        if (array_diff(array_keys($input), ['name', 'address', 'phone', 'receipt_footer', 'version', 'remove_logo', 'receipt_logo_position'])) {
             throw ValidationException::withMessages(['settings' => 'Field pengaturan tidak diizinkan.']);
         }
         foreach (['name', 'address', 'phone', 'receipt_footer'] as $field) {
@@ -26,7 +26,8 @@ class UpdateCompanySettings
         }
         $data = Validator::make($input, ['name' => ['required', 'string', 'max:150'], 'address' => ['nullable', 'string', 'max:500'],
             'phone' => ['nullable', 'string', 'max:50'], 'receipt_footer' => ['nullable', 'string', 'max:300'],
-            'remove_logo' => ['sometimes', 'boolean'], 'version' => ['required', 'integer', 'min:0', 'max:2147483646']])->validate();
+            'remove_logo' => ['sometimes', 'boolean'], 'receipt_logo_position' => ['sometimes', 'required', 'string', 'in:left,top,right,hidden'],
+            'version' => ['required', 'integer', 'min:0', 'max:2147483646']])->validate();
         $remove = (bool) ($data['remove_logo'] ?? false);
         if ($logo !== null && $remove) {
             throw ValidationException::withMessages(['logo' => 'Pilih logo baru atau hapus logo, bukan keduanya.']);

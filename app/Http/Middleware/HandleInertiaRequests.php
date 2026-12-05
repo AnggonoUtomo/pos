@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
 
         return array_merge(parent::share($request), [
             'name' => 'Saka POS',
-            'branding' => fn () => ['logo_url' => app(CompanyBranding::class)->logoUrl()],
+            'branding' => fn () => ['logo_url' => app(CompanyBranding::class)->logoUrl(), 'receipt_logo_position' => app(CompanyBranding::class)->receiptLogoPosition()],
             'hardware' => fn () => $user ? ['enabled' => app(HardwareAvailability::class)->enabled(),
                 'printing_enabled' => app(HardwareAvailability::class)->printingEnabled()] : null,
             'printing' => fn () => $user ? app(PrintingPreferences::class)->printing() : null,

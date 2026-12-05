@@ -22,7 +22,8 @@ class CompanySettingsController extends Controller implements HasMiddleware
 
     public function index(CompanyProfile $profile)
     {
-        return Inertia::render('platform/company-settings/index', ['settings' => [...$profile->read(), 'logo_url' => $this->branding->logoUrl()]]);
+        return Inertia::render('platform/company-settings/index', ['settings' => [...$profile->read(), 'logo_url' => $this->branding->logoUrl(),
+            'receipt_logo_position' => $this->branding->receiptLogoPosition()]]);
     }
 
     public function update(UpdateCompanySettingsRequest $request, UpdateCompanySettings $action)

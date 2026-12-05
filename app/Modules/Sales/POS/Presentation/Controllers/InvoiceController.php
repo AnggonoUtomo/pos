@@ -4,6 +4,7 @@ namespace App\Modules\Sales\POS\Presentation\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Finance\Payments\Application\Contracts\SalePaymentMethods;
+use App\Modules\Platform\CompanySettings\Application\Contracts\CompanyBranding;
 use App\Modules\Sales\POS\Application\Actions\PostInvoice;
 use App\Modules\Sales\POS\Application\Contracts\CashierShiftRepository;
 use App\Modules\Sales\POS\Application\Queries\GetInvoice;
@@ -21,19 +22,22 @@ class InvoiceController extends Controller implements HasMiddleware
             new Middleware('can:sales.pos.invoices.post', only: ['store', 'methods'])];
     }
 
-    public function store(Request $request, PostInvoice $action): JsonResponse
+    public function store(Request $request, PostInvoice $action, CompanyBranding $branding): JsonResponse
     {
-        return response()->json($action->handle($request->except('_token'), (int) $request->user()->id), 201);
+        $decoration = ['logo_url' => $branding->logoUrl(), 'receipt_logo_position' => $branding->receiptLogoPosition()];
+
+        return response()->json([...$action->handle($request->except('_token'), (int) $request->user()->id), 'branding' => $decoration], 201);
     }
 
-    public function show(string $id, Request $request, GetInvoice $query): JsonResponse
+    public function show(string $id, Request $request, GetInvoice $query, CompanyBranding $branding): JsonResponse
     {
         $viewAll = Gate::allows('sales.pos.invoices.view');
         if (! $viewAll) {
             Gate::authorize('sales.pos.invoices.post');
         }
 
-        return response()->json($query->handle($id, (int) $request->user()->id, $viewAll));
+        return response()->json([...$query->handle($id, (int) $request->user()->id, $viewAll),
+            'branding' => ['logo_url' => $branding->logoUrl(), 'receipt_logo_position' => $branding->receiptLogoPosition()]]);
     }
 
     public function methods(Request $request, SalePaymentMethods $methods, CashierShiftRepository $shifts): JsonResponse

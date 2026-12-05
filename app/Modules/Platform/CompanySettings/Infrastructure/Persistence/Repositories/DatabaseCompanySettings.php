@@ -36,6 +36,11 @@ class DatabaseCompanySettings implements CompanyBranding, CompanyProfile, Compan
         return $id ? route('platform.company-settings.logo', ['id' => $id]) : null;
     }
 
+    public function receiptLogoPosition(): string
+    {
+        return CompanySetting::find(self::ID)?->receipt_logo_position ?? 'left';
+    }
+
     public function update(array $fields, int $version, ?int $actorId, ?string $logoId = null, bool $changeLogo = false): ?string
     {
         if (DB::transactionLevel() === 0) {
@@ -58,7 +63,8 @@ class DatabaseCompanySettings implements CompanyBranding, CompanyProfile, Compan
         if (! $model->save()) {
             throw new RuntimeException('Pengaturan gagal disimpan.');
         }
-        $logger = activity('platform.company-settings')->performedOn($model)->event('updated')->withProperties(['version' => $model->version, 'logo_changed' => $changeLogo]);
+        $logger = activity('platform.company-settings')->performedOn($model)->event('updated')->withProperties(['version' => $model->version, 'logo_changed' => $changeLogo,
+            'receipt_logo_position' => $model->receipt_logo_position ?? 'left']);
         $actorId === null ? $logger->causedByAnonymous() : $logger->causedBy($actorId);
         $log = $logger->log('Pengaturan toko diperbarui');
         if ($log === null || ! $log->exists) {
