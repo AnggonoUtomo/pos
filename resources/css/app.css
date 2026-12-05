@@ -677,6 +677,9 @@
     .dashboard-metric[data-tone='emerald'] {
         --metric-color: hsl(163, 80%, 36%);
     }
+    .dashboard-metric[data-tone='violet'] {
+        --metric-color: hsl(262, 74%, 55%);
+    }
     .dashboard-metric[data-tone='amber'] {
         --metric-color: hsl(38, 92%, 47%);
     }

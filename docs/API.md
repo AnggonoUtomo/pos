@@ -1241,6 +1241,13 @@ purchases {count,total_value}, sales_returns/purchase_returns {count,settled_tot
 payments {incoming,outgoing,net_movement,scope}, stock {count,total_value}, date.
 Nominal berupa decimal string, tanpa saldo/laba/kontak rekening.
 
+`summary.sales_periods` menambahkan `week` dan `month`, masing-masing
+`{from,to,count,total}`. `from/to` adalah tanggal WIB inklusif untuk tampilan:
+Senin-Minggu berjalan dan tanggal pertama-terakhir bulan berjalan. Query
+memakai awal inklusif sampai awal hari setelah `to` eksklusif, dikonversi ke
+timezone penyimpanan. Nilai invoice lunas sebelum retur, seluruh gudang;
+tidak ada HPP pada payload. Izin laporan tetap wajib untuk ketiga periode.
+
 `recent_sales` maksimal lima invoice dari public InvoiceHistoryReader: semua
 kasir dengan `sales.pos.invoices.view`, hanya actor sendiri dengan
 `sales.pos.invoices.post`, null tanpa kedua izin. `sales_scope` all/own/null.

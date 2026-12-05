@@ -17,6 +17,17 @@ ulang semua tema/viewport. Ulang gate hanya untuk perubahan yang memengaruhinya.
 
 ## Matriks Verifikasi
 
+### Ringkasan Periode Penjualan Dasbor
+
+`php artisan test --compact tests/Feature/DashboardTest.php
+tests/Feature/Modules/Reporting/OperationalReports` mencakup permission, nilai
+nol, batas WIB/UTC, minggu Senin-Minggu, bulan kalender/tahun/kabisat dan read-only.
+Mode `QA_DASHBOARD_PERIODS=1` pada `company-branding-browser.mjs` menggunakan
+fixture SQLite/cache/storage terisolasi serta Chrome/Playwright existing.
+Memeriksa card/refresh, desktop/tablet, avatar sesuai accent dan viewer tanpa
+izin. `QA_DASHBOARD_ACCESS_ONLY=1` dapat melanjutkan tail cek permission saja.
+Bukti dan hasil: [work item](work-items/dashboard-sales-periods/tasks.md).
+
 ### Logo Dan Posisi Struk
 
 `QA_RECEIPT_BRANDING=1` pada `node scripts/qa/company-branding-browser.mjs`

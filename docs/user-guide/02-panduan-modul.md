@@ -369,6 +369,10 @@ aktual bank, karena belum mencakup saldo awal/seluruh aktivitas di luar aplikasi
 ## 20. Dasbor Dan Laporan Operasional
 
 1. Buka **Dasbor** untuk ringkasan data nyata yang dapat diakses akun Anda.
+   Card penjualan mencakup hari ini, minggu berjalan (Senin-Minggu), dan bulan
+   berjalan (tanggal pertama-terakhir), seluruhnya WIB dan semua gudang.
+   Rentang tanggal ditampilkan pada card; nilainya nota lunas sebelum retur,
+   bukan laba. Angka nol berarti belum ada penjualan pada periode itu.
 2. Gunakan **Muat ulang ringkasan** bila memerlukan data terbaru.
 3. Untuk pemeriksaan periode, buka **Laporan Operasional**.
 4. Pilih tanggal dan gudang yang sesuai, lalu cocokkan ringkasan dengan detail
@@ -379,6 +383,8 @@ aktual bank, karena belum mencakup saldo awal/seluruh aktivitas di luar aplikasi
 Ringkasan tidak boleh dianggap laporan laba bersih atau neraca akuntansi.
 Tampilan bergantung izin; kasir tidak otomatis mendapat seluruh ringkasan
 keuangan atau penjualan petugas lain.
+Avatar inisial kanan atas mengikuti accent pada menu **Tema**; foto profil
+tetap ditampilkan bila tersedia.
 
 ## 21. Pola Umum Master Dan Draft
 

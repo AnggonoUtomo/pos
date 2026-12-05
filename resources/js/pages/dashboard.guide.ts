@@ -1,7 +1,7 @@
 import type { PageGuideContent } from '@/components/shared/page-guide/types';
 export default {
     title: 'Panduan Dasbor',
-    description: 'Baca ringkasan toko hari ini dan lanjutkan ke pekerjaan yang diperlukan.',
+    description: 'Baca ringkasan toko serta penjualan harian, mingguan dan bulanan.',
     sections: [
         {
             title: 'Peringatan stok minimum',
@@ -15,6 +15,8 @@ export default {
             title: 'Membaca ringkasan',
             steps: [
                 'Periksa waktu pembaruan dan tanggal hari ini dalam WIB.',
+                'Bandingkan penjualan hari ini, minggu ini (Senin sampai Minggu), dan bulan ini (tanggal pertama sampai terakhir). Rentang tanggal tertera pada card.',
+                'Semua nilai penjualan adalah nota lunas seluruh gudang sebelum dikurangi retur, bukan laba.',
                 'Baca nilai penjualan, pembelian diterima serta pembayaran masuk dan keluar. Chart memakai angka ringkasan yang sama.',
                 'Gunakan Muat ulang ringkasan jika perlu mengambil data terbaru.',
             ],
@@ -29,6 +31,7 @@ export default {
     ],
     notes: [
         'Menu sidebar hanya menampilkan halaman yang diizinkan untuk akun Anda. Gunakan scrollbar tipis untuk menelusuri menu yang panjang, termasuk saat sidebar diringkas.',
+        'Avatar inisial pada topnav mengikuti accent yang dipilih melalui menu Tema. Foto profil, bila ada, tetap ditampilkan.',
         'Arus pembayaran bukan saldo rekening atau laba. Nilai persediaan adalah posisi terkini.',
         'Ringkasan toko memerlukan izin laporan. Kasir hanya melihat penjualan miliknya kecuali diberi izin melihat semua.',
     ],

@@ -9,7 +9,19 @@ import { OperationalCharts } from '@/pages/reporting/operational-reports/compone
 import { money } from '@/pages/reporting/operational-reports/lib/format';
 import { type OperationalReport } from '@/pages/reporting/operational-reports/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowDownLeft, ArrowUpRight, BarChart3, Boxes, PackageCheck, PackageSearch, ReceiptText, RefreshCw, ShoppingCart } from 'lucide-react';
+import {
+    ArrowDownLeft,
+    ArrowUpRight,
+    BarChart3,
+    Boxes,
+    CalendarDays,
+    CalendarRange,
+    PackageCheck,
+    PackageSearch,
+    ReceiptText,
+    RefreshCw,
+    ShoppingCart,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -17,6 +29,7 @@ type DashboardProps = {
     summary: null | {
         date: string;
         sales: { count: number; total: string };
+        sales_periods: Record<'week' | 'month', { from: string; to: string; count: number; total: string }>;
         purchases: OperationalReport['purchases'];
         sales_returns: OperationalReport['sales_returns'];
         purchase_returns: OperationalReport['purchase_returns'];
@@ -30,6 +43,8 @@ type DashboardProps = {
 };
 
 const dateTime = (value: string) => new Date(value).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
+const periodDate = (value: string) =>
+    new Date(`${value}T00:00:00+07:00`).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium' });
 
 export default function Dashboard({ summary, recent_sales, sales_scope, generated_at, low_stock }: DashboardProps) {
     const { can } = usePermission();
@@ -72,6 +87,23 @@ export default function Dashboard({ summary, recent_sales, sales_scope, generate
                   detail: `${summary.sales.count} nota lunas · sebelum retur`,
                   icon: ReceiptText,
                   tone: 'sky',
+                  period: periodDate(summary.date),
+              },
+              {
+                  label: 'Penjualan minggu ini',
+                  value: summary.sales_periods.week.total,
+                  detail: `${summary.sales_periods.week.count} nota lunas · sebelum retur`,
+                  icon: CalendarRange,
+                  tone: 'violet',
+                  period: `${periodDate(summary.sales_periods.week.from)} – ${periodDate(summary.sales_periods.week.to)} WIB`,
+              },
+              {
+                  label: 'Penjualan bulan ini',
+                  value: summary.sales_periods.month.total,
+                  detail: `${summary.sales_periods.month.count} nota lunas · sebelum retur`,
+                  icon: CalendarDays,
+                  tone: 'emerald',
+                  period: `${periodDate(summary.sales_periods.month.from)} – ${periodDate(summary.sales_periods.month.to)} WIB`,
               },
               {
                   label: 'Pembelian diterima hari ini',
@@ -167,7 +199,7 @@ export default function Dashboard({ summary, recent_sales, sales_scope, generate
                             </span>
                             <span>Arus pembayaran bukan saldo rekening.</span>
                         </div>
-                        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan hari ini">
+                        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Ringkasan operasional dan periode penjualan">
                             {metrics.map((metric) => (
                                 <Card
                                     key={metric.label}
@@ -183,6 +215,7 @@ export default function Dashboard({ summary, recent_sales, sales_scope, generate
                                         </div>
                                         <p className="text-2xl font-semibold [overflow-wrap:anywhere] break-words">{money(metric.value)}</p>
                                         <p className="text-muted-foreground text-xs">{metric.detail}</p>
+                                        {metric.period && <p className="text-muted-foreground text-xs">{metric.period}</p>}
                                     </CardContent>
                                 </Card>
                             ))}

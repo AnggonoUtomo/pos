@@ -93,7 +93,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" className="h-10 gap-2 px-2 [&_.grid]:hidden xl:[&_.grid]:grid">
-                                <UserInfo user={auth.user} />
+                                <UserInfo user={auth.user} accentAvatar />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-56" align="end">

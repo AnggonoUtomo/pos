@@ -13,6 +13,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.QA_PLAYWRIGHT_MO
 const continuation = process.env.QA_BRANDING_CONTINUE;
 const layoutOnly = process.env.QA_BRANDING_LAYOUT_ONLY === '1';
 const receiptMode = process.env.QA_RECEIPT_BRANDING === '1';
+const dashboardMode = process.env.QA_DASHBOARD_PERIODS === '1';
 assert(!continuation || /^[a-f0-9]{16}$/.test(continuation), 'ID resume tidak valid.');
 const id = continuation ?? randomBytes(8).toString('hex');
 const artifacts = path.join(root, 'storage/framework/testing', `company-branding-${id}`);
@@ -139,7 +140,10 @@ try {
     const guestContext = await makeContext({ width: 1024, height: 768 });
     const guest = await guestContext.newPage();
     guest.on('pageerror', (error) => errors.push(error.message));
-    if (receiptMode) {
+    if (dashboardMode) {
+        const { checkDashboardPeriods } = await import('./dashboard-period-checks.mjs');
+        await checkDashboardPeriods({ page, makeContext, login, checks, shot, url });
+    } else if (receiptMode) {
         const { checkReceiptBranding } = await import('./receipt-branding-checks.mjs');
         await checkReceiptBranding({ page, upload, checks, shot, fixture: receiptFixture, state: receiptState, context, errors });
     } else if (layoutOnly) {

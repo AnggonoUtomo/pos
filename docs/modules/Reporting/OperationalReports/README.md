@@ -37,6 +37,15 @@ diizinkan. Super-system mengikuti Gate::before. Tidak ada indikator contoh,
 persentase kapasitas gudang, tren, shift atau batas stok menipis buatan.
 Refresh manual; tidak ada polling, migration, mutation atau demo seeder baru.
 
+Ringkasan penjualan tambahan: minggu kalender Senin-Minggu dan bulan kalender
+tanggal pertama-terakhir, memakai batas WIB awal inklusif/akhir eksklusif.
+`summary.sales_periods.week/month` berisi `from`, `to` (tanggal inklusif untuk
+label), `count`, `total`; tidak mengirim HPP. Dua pembacaan memakai contract
+publik `SalesReportReader`, tanpa mengulang laporan stok/pembayaran, dan tetap
+berada di balik izin laporan. Semua nilai sebelum retur seperti penjualan
+harian; widget/chart harian dan riwayat terakhir tidak berubah.
+Rencana serta bukti: [Ringkasan periode](../../../work-items/dashboard-sales-periods/README.md).
+
 ## Widget Visual
 
 Dashboard dan laporan menampilkan perbandingan nilai penjualan/pembelian/
