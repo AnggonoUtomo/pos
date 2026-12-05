@@ -5,6 +5,14 @@ fitur yang tersedia, bukan daftar fitur yang akan dibangun.
 
 ## Mulai Dari Sini
 
+**Penggunaan awal dari database kosong:** ikuti buku baru
+[Saka POS: Mulai Dari Nol](MULAI-DARI-NOL.md), tersedia juga sebagai
+[PDF lengkap](../../output/pdf/user-guide/mulai-dari-nol.pdf), edisi
+6 Desember 2026. Buku ini memuat urutan utuh termasuk saldo Buku Kas, shift,
+keranjang tertahan, opname dan stok minimum yang belum ada pada PDF lama.
+Contoh pembelian, penjualan, retur, stok dan uang tersambung sampai tutup hari.
+Tidak memerlukan seeder demo; data latihan diisi sendiri.
+
 Identitas aplikasi/toko: [Pengaturan toko dan logo Saka POS](PENGATURAN-TOKO.md).
 Cetak penjualan: [Logo dan posisi pada struk](CETAK-STRUK.md), belum digabungkan
 ke PDF global/per-role lama.

@@ -30,7 +30,9 @@ function Wait-Action($Action) {
 $root = (Resolve-Path -LiteralPath $ProjectRoot).Path
 $temporary = Join-Path $root 'storage/framework/testing/user-guide'
 $manifest = Get-Content -LiteralPath (Join-Path $temporary 'manifest.json') -Raw | ConvertFrom-Json
-$deliveryManifestPath = Join-Path $root 'output/pdf/user-guide/manifest.json'
+$outputManifest = if ($manifest.outputManifest) { $manifest.outputManifest } else { 'manifest.json' }
+if ($outputManifest -notin @('manifest.json', 'mulai-dari-nol.manifest.json')) { throw 'Manifest output tidak valid.' }
+$deliveryManifestPath = Join-Path $root "output/pdf/user-guide/$outputManifest"
 $deliveryManifest = Get-Content -LiteralPath $deliveryManifestPath -Raw | ConvertFrom-Json
 $report = @()
 foreach ($publication in $manifest.publications) {

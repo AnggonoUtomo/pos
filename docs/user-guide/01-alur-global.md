@@ -1,5 +1,9 @@
 # Alur Global: Dari Persiapan Sampai Penutupan Hari
 
+Untuk penggunaan awal versi sekarang dari database kosong, gunakan
+[buku lengkap Mulai Dari Nol](MULAI-DARI-NOL.md), edisi 6 Desember 2026.
+Buku tersebut menyambungkan persiapan, Buku Kas, shift, POS, retur dan penutupan.
+
 ## 1. Kenali Cara Kerja Aplikasi
 
 Aplikasi melayani satu perusahaan dengan beberapa gudang. Satu transaksi
@@ -154,8 +158,9 @@ Pelaksana: kasir, keuangan, gudang dan pemilik menurut aksesnya.
 5. Petugas berizin memeriksa status backup; lakukan backup manual sesuai prosedur.
 6. Catat persoalan yang belum selesai, serahkan nomor dokumennya, lalu logout.
 
-Belum ada fitur buka/tutup shift atau hitung selisih kas. Pemeriksaan akhir hari
-di sini adalah prosedur kerja manusia, bukan tombol Tutup shift.
+Sebelum checkout baru wajib buka shift. Saat selesai hitung uang fisik lalu
+tutup shift; bila selisih, alasan wajib dan supervisor melakukan review.
+Lihat [Shift Kasir](SHIFT-KASIR.md) dan buku penggunaan awal di atas.
 
 ## 10. Latihan Terpadu Di Lingkungan Pelatihan
 
@@ -202,8 +207,9 @@ aktual atau laba; belum memperhitungkan uang awal dan transaksi lainnya.
 
 ## 12. Fitur Yang Belum Menjadi Prosedur Aktif
 
-Belum termasuk transaksi tempo/piutang/utang, pembayaran parsial, shift kasir,
-keranjang tertahan, penerimaan pembelian parsial, serial/garansi/servis,
-karantina, paket jasa, stock opname bersesi atau saldo berjalan kas/bank.
+Belum termasuk transaksi tempo/piutang/utang, pembayaran parsial,
+penerimaan pembelian parsial, serial/garansi/servis, karantina atau paket jasa.
+Shift kasir, keranjang tertahan, stock opname bersesi dan saldo berjalan Buku
+Kas sudah tersedia; gunakan panduan fitur masing-masing atau buku dari nol.
 Pencatatan multi-satuan kabel tidak sama dengan pelacakan tiap potongan rol.
 Lihat backlog untuk rencana pengembangan, bukan untuk langkah operasional saat ini.

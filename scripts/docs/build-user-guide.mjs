@@ -34,7 +34,7 @@ try {
         assert(checks.paragraphs > 5, `Naskah kosong: ${publication.name}`);
         assert.deepEqual(checks.overflow, [], `Teks meluber: ${publication.name}`);
         assert.deepEqual(checks.brokenAnchors, [], `Daftar isi rusak: ${publication.name}`);
-        const footer = `<div style="font-family:Arial;font-size:8px;color:#596966;width:100%;margin:0 18mm;display:flex;justify-content:space-between"><span>POS / Panduan pengguna / 27 Oktober 2026</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+        const footer = `<div style="font-family:Arial;font-size:8px;color:#596966;width:100%;margin:0 18mm;display:flex;justify-content:space-between"><span>Saka POS / Panduan pengguna / ${manifest.edition}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
         const pdf = await page.pdf({ path: publication.pdf, format: 'A4', printBackground: true,
             preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer,
             tagged: true, outline: true });
@@ -45,7 +45,9 @@ try {
         console.log(`PASS: ${publication.name} (${pdf.length} bytes), overflow 0, daftar isi valid`);
     }
     const report = { edition: manifest.edition, sourceRevision: manifest.sourceRevision, sourceSha256: manifest.sourceSha256, results };
-    await fs.writeFile(path.join(root, 'output/pdf/user-guide/manifest.json'), JSON.stringify(report, null, 2) + '\n');
+    const outputManifest = manifest.outputManifest ?? 'manifest.json';
+    assert(['manifest.json', 'mulai-dari-nol.manifest.json'].includes(outputManifest));
+    await fs.writeFile(path.join(root, 'output/pdf/user-guide', outputManifest), JSON.stringify(report, null, 2) + '\n');
 } finally {
     await browser.close();
 }

@@ -1,0 +1,24 @@
+{
+    "edition":  "6 Desember 2026",
+    "sourceRevision":  "POS-v.1.1",
+    "sourceSha256":  {
+                         "docs/user-guide/README.md":  "d6abe8259a92f8ea438454e23a996771e12d9540edcdf3f758625b77ef2e13d8",
+                         "docs/user-guide/MULAI-DARI-NOL.md":  "8e11333f16b9b778e786e5f2c9ff4316feedf4722b58d954af0a5f9873e6a662"
+                     },
+    "results":  [
+                    {
+                        "name":  "mulai-dari-nol",
+                        "bytes":  341637,
+                        "sha256":  "2b5e62bc562b69e62034a50eb505ebf66a37cfc0b09cbaff3894a2f59c8b4711",
+                        "paragraphs":  70,
+                        "overflow":  [
+
+                                     ],
+                        "brokenAnchors":  [
+
+                                          ],
+                        "pageCount":  16,
+                        "nonblankPages":  16
+                    }
+                ]
+}

@@ -18,8 +18,10 @@ $environment->addExtension(new TableExtension);
 $converter = new MarkdownConverter($environment);
 $escape = fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $roles = ['administrator-sistem', 'pemilik-supervisor', 'admin-master', 'kasir', 'staf-gudang', 'staf-pembelian', 'staf-keuangan'];
-$publications = ['panduan-global-pos' => ['01-alur-global.md', '02-panduan-modul.md', '03-role-dan-akses.md']];
-foreach ($roles as $role) {
+$firstUse = in_array('--first-use', $argv, true);
+$publications = $firstUse ? ['mulai-dari-nol' => ['MULAI-DARI-NOL.md']]
+    : ['panduan-global-pos' => ['01-alur-global.md', '02-panduan-modul.md', '03-role-dan-akses.md']];
+foreach ($firstUse ? [] : $roles as $role) {
     $publications[$role] = ['roles/'.$role.'.md'];
 }
 
@@ -74,7 +76,7 @@ foreach ($sources as $source) {
         if ($resolved === false) {
             $planned = '../../output/pdf/user-guide/';
             if ($source === 'README.md' && str_starts_with($target, $planned)
-                && isset($publications[basename($target, '.pdf')])) {
+                && (isset($publications[basename($target, '.pdf')]) || basename($target) === 'mulai-dari-nol.pdf')) {
                 $pending[] = $target;
 
                 continue;
@@ -110,10 +112,14 @@ foreach ([$temporary, $output] as $directory) {
 }
 
 $css = file_get_contents(__DIR__.'/user-guide.css');
-$manifest = ['edition' => '27 Oktober 2026', 'sourceRevision' => 'af410c1', 'sourceSha256' => $hashes, 'publications' => []];
+$edition = $firstUse ? '6 Desember 2026' : '27 Oktober 2026';
+$manifest = ['edition' => $edition, 'sourceRevision' => $firstUse ? 'POS-v.1.1' : 'af410c1', 'sourceSha256' => $hashes, 'publications' => []];
+if ($firstUse) {
+    $manifest['outputManifest'] = 'mulai-dari-nol.manifest.json';
+}
 foreach ($publications as $name => $files) {
-    $global = $name === 'panduan-global-pos';
-    $title = $global ? 'Panduan Pengguna POS' : $documents[$files[0]]->getElementsByTagName('h1')->item(0)->textContent;
+    $global = $firstUse || $name === 'panduan-global-pos';
+    $title = $firstUse ? 'Saka POS: Mulai Dari Nol' : ($global ? 'Panduan Pengguna POS' : $documents[$files[0]]->getElementsByTagName('h1')->item(0)->textContent);
     $chapters = [];
     $contents = [];
     $chapterIds = [];
@@ -153,9 +159,11 @@ foreach ($publications as $name => $files) {
         }
         $chapters[] = '<section class="chapter">'.$html.'</section>';
     }
-    $cover = '<header class="cover"><p class="eyebrow">POS MODULAR ERP-LITE / TOKO CCTV &amp; KELISTRIKAN</p><h1>'.$escape($title).'</h1>'
+    $notice = $firstUse ? 'Buku kerja pemula: database kosong, persiapan toko, transaksi, pemeriksaan dan tutup hari. Contoh latihan diisi sendiri; tidak ada seeder demo otomatis.'
+        : 'Panduan fitur yang tersedia. Role tambahan berupa rekomendasi, bukan perubahan akses database. Latihan hanya di lingkungan pelatihan.';
+    $cover = '<header class="cover"><p class="eyebrow">'.($firstUse ? 'SAKA POS' : 'POS MODULAR ERP-LITE').' / TOKO CCTV &amp; KELISTRIKAN</p><h1>'.$escape($title).'</h1>'
         .'<p class="subtitle">'.($global ? 'Dari persiapan toko sampai pemeriksaan akhir hari' : 'Lembar kerja bertahap sesuai tanggung jawab').'</p>'
-        .'<p class="edition">Edisi 27 Oktober 2026</p><p class="notice">Panduan fitur yang tersedia. Role tambahan berupa rekomendasi, bukan perubahan akses database. Latihan hanya di lingkungan pelatihan.</p>'
+        .'<p class="edition">Edisi '.$escape($edition).'</p><p class="notice">'.$notice.'</p>'
         .($global ? '<div class="route">PERSIAPAN &gt; MASTER &gt; STOK &gt; JUAL/BELI &gt; RETUR &gt; PEMERIKSAAN</div>' : '').'</header>';
     $toc = '<nav class="toc"><h2>Daftar Isi</h2><p>Klik judul untuk berpindah. Gunakan pencarian pembaca PDF untuk menemukan istilah.</p><ul>'.implode('', $contents).'</ul></nav>';
     $html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'.$escape($title).'</title><style>'.$css.'</style></head>'
@@ -166,4 +174,4 @@ foreach ($publications as $name => $files) {
 }
 
 file_put_contents($temporary.'/manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
-echo 'PASS: '.count($documents).' Markdown, '.$links.' tautan lokal, '.count($permissions).' permission; 8 HTML siap dicetak.'.PHP_EOL;
+echo 'PASS: '.count($documents).' Markdown, '.$links.' tautan lokal, '.count($permissions).' permission; '.count($publications).' HTML siap dicetak.'.PHP_EOL;

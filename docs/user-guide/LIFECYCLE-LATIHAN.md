@@ -1,7 +1,10 @@
 # Dataset Latihan Operasional CCTV Dan Kelistrikan
 
-**Status aktivasi: AKTIF, 27 Oktober 2026.** Database telah diganti satu kali
-dan hasil saldo/arus uang di bawah sudah dicocokkan dengan laporan aktual.
+**Status: referensi dataset terdahulu, bukan kondisi database terkini.**
+User menyetujui reset baru pada 6 Desember 2026 untuk belajar manual dari nol.
+Gunakan [panduan penggunaan awal](MULAI-DARI-NOL.md) untuk latihan sekarang.
+Jangan menjalankan seeder ini untuk mengisi kembali database tanpa arahan user.
+Angka di bawah adalah referensi dataset 27 Oktober, bukan saldo sekarang.
 
 Dataset ini **bukan transaksi toko sungguhan**. Seluruh nama/kode berawalan
 LAT- adalah fiktif. Pada 27 Oktober 2026 user mengizinkan penggantian seluruh
