@@ -2,6 +2,7 @@
 
 namespace App\Modules\Platform\CompanySettings\Infrastructure\Persistence\Repositories;
 
+use App\Modules\Platform\CompanySettings\Application\Contracts\CompanyBranding;
 use App\Modules\Platform\CompanySettings\Application\Contracts\CompanyProfile;
 use App\Modules\Platform\CompanySettings\Application\Contracts\CompanySettingsRepository;
 use App\Modules\Platform\CompanySettings\Infrastructure\Persistence\Models\CompanySetting;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-class DatabaseCompanySettings implements CompanyProfile, CompanySettingsRepository
+class DatabaseCompanySettings implements CompanyBranding, CompanyProfile, CompanySettingsRepository
 {
     private const ID = '00000000000000000000000001';
 
@@ -23,7 +24,19 @@ class DatabaseCompanySettings implements CompanyProfile, CompanySettingsReposito
         return $model ? Arr::only($model->toArray(), self::FIELDS) : ['name' => '', 'address' => '', 'phone' => '', 'receipt_footer' => '', 'version' => 0];
     }
 
-    public function update(array $fields, int $version, ?int $actorId): void
+    public function currentLogoId(): ?string
+    {
+        return CompanySetting::find(self::ID)?->logo_id;
+    }
+
+    public function logoUrl(): ?string
+    {
+        $id = $this->currentLogoId();
+
+        return $id ? route('platform.company-settings.logo', ['id' => $id]) : null;
+    }
+
+    public function update(array $fields, int $version, ?int $actorId, ?string $logoId = null, bool $changeLogo = false): ?string
     {
         if (DB::transactionLevel() === 0) {
             throw new \LogicException('Update pengaturan memerlukan transaction.');
@@ -34,18 +47,24 @@ class DatabaseCompanySettings implements CompanyProfile, CompanySettingsReposito
             throw ValidationException::withMessages(['version' => 'Pengaturan sudah berubah. Muat ulang halaman.']);
         }
         $model->fill($fields);
+        $oldLogo = $model->logo_id;
+        if ($changeLogo) {
+            $model->logo_id = $logoId;
+        }
         if (! $model->isDirty()) {
-            return;
+            return null;
         }
         $model->version++;
         if (! $model->save()) {
             throw new RuntimeException('Pengaturan gagal disimpan.');
         }
-        $logger = activity('platform.company-settings')->performedOn($model)->event('updated')->withProperties(['version' => $model->version]);
+        $logger = activity('platform.company-settings')->performedOn($model)->event('updated')->withProperties(['version' => $model->version, 'logo_changed' => $changeLogo]);
         $actorId === null ? $logger->causedByAnonymous() : $logger->causedBy($actorId);
         $log = $logger->log('Pengaturan toko diperbarui');
         if ($log === null || ! $log->exists) {
             throw new RuntimeException('Audit pengaturan gagal disimpan.');
         }
+
+        return $oldLogo;
     }
 }

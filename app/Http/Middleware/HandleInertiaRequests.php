@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Platform\CompanySettings\Application\Contracts\CompanyBranding;
 use App\Modules\Platform\Hardware\Application\Contracts\HardwareAvailability;
 use App\Modules\Platform\OperationalSettings\Application\Contracts\PrintingPreferences;
 use App\Modules\Platform\OperationalSettings\Application\Contracts\TablePreferences;
@@ -43,7 +44,8 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         return array_merge(parent::share($request), [
-            'name' => config('app.name'),
+            'name' => 'Saka POS',
+            'branding' => fn () => ['logo_url' => app(CompanyBranding::class)->logoUrl()],
             'hardware' => fn () => $user ? ['enabled' => app(HardwareAvailability::class)->enabled(),
                 'printing_enabled' => app(HardwareAvailability::class)->printingEnabled()] : null,
             'printing' => fn () => $user ? app(PrintingPreferences::class)->printing() : null,
