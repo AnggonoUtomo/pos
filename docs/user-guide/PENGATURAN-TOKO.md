@@ -1,0 +1,25 @@
+# Pengaturan Toko Dan Logo Saka POS
+
+1. Buka **Pengaturan toko**. Nama aplikasi **Saka POS** berbeda dari Nama toko.
+2. Isi nama usaha, alamat, telepon dan catatan struk. Pengguna dengan izin lihat
+   hanya dapat membaca; izin kelola diperlukan untuk menyimpan perubahan.
+3. Pada **File logo**, pilih JPG/PNG/WebP maksimal 2 MB dan 4096x4096 piksel.
+   Periksa preview; memilih file belum menyimpan. SVG tidak diterima.
+4. Klik **Simpan pengaturan** atau Ctrl+Enter. Setelah berhasil, logo digunakan
+   pada login dan header sidebar, termasuk saat sidebar diperkecil.
+5. Untuk mengganti, pilih file baru lalu simpan. **Hapus logo** menandai logo
+   untuk dihapus saat Simpan; **Batalkan perubahan logo** membatalkan pilihan
+   file atau rencana penghapusan yang belum disimpan.
+
+Logo bersifat publik agar dapat muncul sebelum login. Alamat, telepon dan
+catatan toko tidak ikut menjadi data publik. Logo diubah menjadi WebP ringan
+maksimal 512x512 tanpa membesarkan gambar kecil. Tanpa logo, ikon Saka POS tetap
+muncul. Mengganti logo tidak mengubah nama toko atau snapshot struk lama.
+
+Jika muncul konflik versi, pengaturan telah diubah pengguna lain. Catat isian
+yang ingin dipertahankan, muat ulang halaman lalu periksa kembali sebelum simpan.
+Error validasi tidak menyimpan logo atau identitas secara parsial.
+
+Backup SQL bukan backup file gambar. Administrator menyalin juga direktori
+privat `storage/app/private/company-logos` untuk pemulihan lengkap.
+Panduan tambahan ini belum digabungkan ke PDF global/per-role sebelumnya.

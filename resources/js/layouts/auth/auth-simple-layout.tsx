@@ -1,5 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import { ThemeMenu } from '@/components/theme-menu';
+import { APP_NAME } from '@/lib/app-brand';
 import { Link } from '@inertiajs/react';
 
 interface AuthLayoutProps {
@@ -22,7 +23,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                             <div className="bg-primary-solid text-primary-solid-foreground flex size-10 items-center justify-center rounded-lg">
                                 <AppLogoIcon className="size-7 fill-current" />
                             </div>
-                            <span className="text-lg">POS Modular</span>
+                            <span className="text-lg">{APP_NAME}</span>
                         </Link>
 
                         <div className="space-y-2 text-center">

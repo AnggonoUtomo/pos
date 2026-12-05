@@ -13,14 +13,16 @@ use Inertia\Inertia;
 
 class CompanySettingsController extends Controller implements HasMiddleware
 {
+    public function __construct(private CompanyBranding $branding) {}
+
     public static function middleware(): array
     {
         return [new Middleware('can:platform.company-settings.view', only: ['index']), new Middleware('can:platform.company-settings.manage', only: ['update'])];
     }
 
-    public function index(CompanyProfile $profile, CompanyBranding $branding)
+    public function index(CompanyProfile $profile)
     {
-        return Inertia::render('platform/company-settings/index', ['settings' => [...$profile->read(), 'logo_url' => $branding->logoUrl()]]);
+        return Inertia::render('platform/company-settings/index', ['settings' => [...$profile->read(), 'logo_url' => $this->branding->logoUrl()]]);
     }
 
     public function update(UpdateCompanySettingsRequest $request, UpdateCompanySettings $action)

@@ -5,6 +5,8 @@ fitur yang tersedia, bukan daftar fitur yang akan dibangun.
 
 ## Mulai Dari Sini
 
+Identitas aplikasi/toko: [Pengaturan toko dan logo Saka POS](PENGATURAN-TOKO.md).
+
 1. Baca [alur global](01-alur-global.md) untuk memahami urutan pekerjaan.
 2. Ikuti [panduan per modul](02-panduan-modul.md) sesuai tahap yang dikerjakan.
 3. Pelajari [pembagian role dan akses](03-role-dan-akses.md).

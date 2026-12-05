@@ -11,6 +11,9 @@ Paket EXE offline, wizard dan runtime privat diimplementasikan. MySQL dipasang
 manual oleh admin, bukan dibundel; penerimaan Windows bersih dan rilis klien tetap terbuka.
 Tidak mengizinkan pemasangan service pada PC toko.
 Deployment existing tetap berlaku.
+Arahan 5 Desember 2026: pekerjaan installer offline disimpan/ditunda; fokus
+operasional manual pada instalasi existing. Tidak membangun ulang installer
+atau memasang service sebagai bagian perbaikan module.
 
 Prioritas sekarang adalah koreksi/perbaikan/tambahan kecil per module atau
 lintas module sesuai arahan user. [Backlog skala menengah](BACKLOG.md) dicatat

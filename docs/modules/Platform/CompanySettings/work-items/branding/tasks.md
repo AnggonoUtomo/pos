@@ -22,11 +22,65 @@ increment ini; database toko belum diubah. CompanyProfile tidak ditambah logo.
 
 ## Increment 2: Workspace Dan Aktivasi
 
-- [ ] Workspace, preview upload, brand Saka POS dan shared logo login/sidebar.
+- [x] Workspace, preview upload, brand Saka POS dan shared logo login/sidebar.
   - Acceptance: simpan eksplisit; readonly/error/processing, fallback dan tema
     tetap berfungsi pada desktop/tablet. Nama toko tidak diubah otomatis.
   - Verification: lint/typecheck/build, guide coverage dan browser terisolasi.
-- [ ] Dokumentasi dan aktivasi lokal.
+- [x] Dokumentasi dan aktivasi lokal.
   - Acceptance: backup terverifikasi sebelum migration spesifik, data existing
     tidak berubah; route/cache relevan aktif tanpa installer/role/seeder baru.
   - Verification: status migration, smoke HTTP, review/diff check, commit/push.
+
+### Hasil Verifikasi Workspace
+
+- Regresi terkait CompanySettings, Auth, Settings, checkout POS dan gambar barang:
+  PASS 65 test/457 assertion. Setelah perbaikan dependency injection controller,
+  ulang test CompanySettings terkait: PASS 7 test/87 assertion. Dua contract yang
+  memakai implementasi sama dipisahkan antara constructor dan action; regresi
+  GET halaman ditambahkan. Scope lain yang tidak berubah memakai hasil sebelumnya.
+- ESLint scoped, TypeScript, Pint scoped dan build produksi PASS (37,76 detik).
+  Cakupan panduan lokal PASS 34 halaman.
+- Chrome DevTools MCP tidak tersedia pada sesi ini (BLOCKED); fallback Chrome
+  melalui Playwright existing, tanpa memasang dependency. Database, cache dan
+  file fixture terisolasi dari toko.
+- QA desktop 1440x1000 dan tablet 1024x768 PASS: validasi SVG, preview lokal,
+  upload/simpan/reload WebP, replace/undo/remove, logo login/sidebar expanded dan
+  collapsed, fallback ikon, readonly dan tema gelap. Screenshot diperiksa tanpa
+  overflow. Tidak ditemukan page/console error pada alur yang diuji.
+- Request browser tanpa token CSRF ditolak 419, bukan 403. Pemeriksaan permission
+  403 dibuktikan feature test. Sesudah koreksi ekspektasi QA, lanjut hanya bagian
+  akhir memakai fixture sama, bukan mengulang upload/build/test yang sudah lulus.
+- Bukti lokal (diabaikan Git):
+  `storage/framework/testing/company-branding-a37ba32a7a37c1c7/report.json`
+  beserta screenshot desktop, login, sidebar collapsed dan tablet gelap/readonly.
+- Ulang QA penuh bila memang diperlukan:
+  `QA_PLAYWRIGHT_MODULE` menunjuk Playwright existing, lalu
+  `node scripts/qa/company-branding-browser.mjs`. `QA_BRANDING_CONTINUE` hanya
+  untuk melanjutkan fixture terisolasi berlogo yang belum dihapus, bukan hasil
+  akhir yang sudah menyelesaikan penghapusan.
+
+### Hasil Aktivasi Lokal
+
+- Aktivasi pertama berhenti pada verifikasi backup sebelum migration. Pemeriksaan
+  backup awal berikutnya menemukan perbedaan pada tabel users terhadap sumber
+  terbaru; backup tersebut tidak dipakai sebagai bukti aktivasi.
+- Tool QA aktivasi mengambil backup baru melalui command existing, lalu restore
+  memakai perintah SOURCE MySQL ke schema disposable acak. Semua tabel/data bisnis
+  dan migration dibandingkan; hanya cache/cache_locks/sessions sementara yang
+  dikecualikan. Command backup aplikasi dan konfigurasi MySQL tidak diubah.
+- PASS backup `backups/pos-20261205-081407-0ec7cbfe.sql`: restore identik, schema
+  disposable dibersihkan, database toko tidak ditimpa. Jangan memakai backup lama
+  tanpa verifikasi ulang.
+- PASS migration spesifik `2026_12_05_000001_add_logo_id_to_company_settings`
+  berstatus Ran, batch 38; route cache baru aktif. Tidak menjalankan migration
+  lain, seeder, reset atau penggantian nama toko/akun/role/transaksi.
+- PASS fingerprint 73 tabel existing identik sebelum/sesudah aktivasi (kolom
+  existing dibandingkan; logo_id adalah kolom baru nullable).
+- PASS HTTPS login 200 tanpa bypass TLS; brand Saka POS tampil, POS Modular dan
+  referensi Vite port 5173 tidak ada. Root mengarah ke login, tanpa welcome page.
+- Bukti lokal: `storage/framework/testing/company-branding-activation-20261205-081455.json`.
+- Logo contoh hanya pada fixture browser, tidak diunggah ke toko. Pengguna dapat
+  memasang logo usahanya dari Pengaturan toko lalu Simpan pengaturan.
+- Panduan in-app, Markdown operator, API dan dokumentasi module diperbarui.
+  PDF operator lama tidak diregenerasi untuk tambahan ini. Installer offline dan
+  Old-docs tidak disentuh; file LSP unrelated dipertahankan di luar commit.

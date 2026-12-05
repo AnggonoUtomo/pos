@@ -11,3 +11,7 @@ tanpa upscale. File di storage privat; endpoint khusus logo publik untuk login,
 tidak mempublikasikan pengaturan atau path file. SVG tidak diterima.
 
 Lihat [plan](plan.md) dan [checklist](tasks.md). Tidak memasang dependency.
+
+Status 5 Desember 2026: implementasi, QA terfokus dan aktivasi lokal selesai.
+Backup/restore terverifikasi dan 73 tabel existing tidak berubah. Logo latihan
+tidak dimasukkan ke database toko; pengguna memilih logo sendiri di form.

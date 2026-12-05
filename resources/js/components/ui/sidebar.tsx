@@ -173,7 +173,7 @@ const Sidebar = React.forwardRef<
                     side={side}
                 >
                     <SheetTitle className="sr-only">Sidebar Navigation</SheetTitle>
-                    <SheetDescription className="sr-only">Navigasi utama aplikasi POS Modular ERP-Lite.</SheetDescription>
+                    <SheetDescription className="sr-only">Navigasi utama aplikasi Saka POS.</SheetDescription>
                     <div className="flex h-full w-full flex-col">{children}</div>
                 </SheetContent>
             </Sheet>

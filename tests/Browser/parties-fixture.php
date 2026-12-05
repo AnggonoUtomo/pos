@@ -9,6 +9,7 @@ use App\Modules\Inventory\Stock\Database\Seeders\StockAccessSeeder;
 use App\Modules\Inventory\Stock\Database\Seeders\StockDemoSeeder;
 use App\Modules\Inventory\Units\Database\Seeders\UnitsDemoSeeder;
 use App\Modules\Inventory\Warehouses\Database\Seeders\WarehousesDemoSeeder;
+use App\Modules\Platform\CompanySettings\Database\Seeders\CompanySettingsAccessSeeder;
 use App\Modules\Purchasing\Suppliers\Database\Seeders\SuppliersDemoSeeder;
 use App\Modules\Sales\Parties\Database\Seeders\ItemPricesDemoSeeder;
 use App\Modules\Sales\Parties\Database\Seeders\PartiesAccessSeeder;
@@ -33,6 +34,9 @@ if (! is_string($input['password'] ?? null) || strlen($input['password']) < 24) 
     throw new LogicException('Credential ephemeral wajib melalui stdin.');
 }
 Artisan::call('migrate', ['--force' => true]);
+if (($input['company_branding'] ?? false) === true) {
+    app(CompanySettingsAccessSeeder::class)->run();
+}
 foreach ([PartiesAccessSeeder::class, PartiesDemoSeeder::class, ItemsAccessSeeder::class, UnitsDemoSeeder::class] as $seeder) {
     app($seeder)->run();
 }
@@ -66,6 +70,9 @@ foreach (['manager', 'viewer', 'outsider'] as $role) {
     }
     if ($role === 'viewer') {
         $user->givePermissionTo('sales.parties.view');
+        if (($input['company_branding'] ?? false) === true) {
+            $user->givePermissionTo('platform.company-settings.view');
+        }
     }
 }
 echo 'Fixture pelanggan siap.';

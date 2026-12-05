@@ -12,6 +12,15 @@ export default {
             ],
         },
         {
+            title: 'Logo dan nama aplikasi',
+            steps: [
+                'Saka POS adalah nama aplikasi; Nama toko tetap identitas usaha pada transaksi baru.',
+                'Pilih File logo JPG, PNG atau WebP maksimal 2 MB dan 4096x4096 piksel. Periksa preview, lalu Simpan pengaturan untuk memasangnya.',
+                'Ikon Hapus logo menandai penghapusan; Batalkan perubahan logo mengembalikan logo tersimpan. Perubahan baru berlaku setelah Simpan pengaturan.',
+                'Logo tampil pada login dan header sidebar. Logo dapat dilihat publik pada halaman login; alamat dan kontak tidak ikut dipublikasikan.',
+            ],
+        },
+        {
             title: 'Memeriksa hasil',
             steps: [
                 'Periksa identitas pada bukti transaksi baru yang sah atau lingkungan latihan.',

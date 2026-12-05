@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/lib/app-brand';
 import AppLogoIcon from './app-logo-icon';
 
 export default function AppLogo() {
@@ -7,7 +8,7 @@ export default function AppLogo() {
                 <AppLogoIcon className="size-6 fill-current" />
             </div>
             <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate text-base leading-none font-semibold">POS Modular</span>
+                <span className="mb-0.5 truncate text-base leading-none font-semibold">{APP_NAME}</span>
             </div>
         </>
     );

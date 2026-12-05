@@ -33,6 +33,7 @@ export type ReceiptPaper = 'a4' | '58mm' | '80mm';
 
 export interface SharedData {
     name: string;
+    branding?: { logo_url: string | null };
     quote: { message: string; author: string };
     auth: Auth;
     printing?: { paper: ReceiptPaper } | null;

@@ -12,3 +12,12 @@ pengaturan diubah. Invoice lama tanpa snapshot tidak direkayasa ulang.
 Route dan migration/seeder milik module. Demo fiktif hanya local/testing,
 idempotent, tidak menimpa konfigurasi existing. Rencana/checklist/QA memakai
 [MVP siap toko](../../../work-items/mvp-ready/tasks.md).
+
+Pengembangan logo dan workspace [Saka POS](work-items/branding/README.md):
+CompanyBranding menyediakan URL logo saja untuk shared Inertia login/sidebar.
+Logo_id nullable, file WebP <=512 pada storage privat company-logos; route
+khusus logo publik. CompanyProfile snapshot tidak memuat logo. Mutation logo
+mengikuti version/audit/transaction, cleanup lama setelah commit dan cleanup
+baru pada rollback. Logo tidak memakai model Media Library privat Inventory.
+Nama aplikasi Saka POS terpisah dari nama toko. Backup SQL tidak mencakup
+binary logo; salin company-logos bersama file gambar lain untuk restore lengkap.

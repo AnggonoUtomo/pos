@@ -1323,3 +1323,24 @@ Quick-create tetap POST pada `/purchasing/suppliers` atau `/inventory/items`
 dengan Accept application/json dan CSRF, permission serta validasi master asli.
 Respons201 `{id}`; validation422. Gambar memakai multipart dengan indeks
 array numerik. Tidak menyimpan pembelian atau mem-posting stok/pembayaran.
+
+## Branding Saka POS Dan Logo Toko
+
+PUT `/platform/company-settings` tetap memakai permission manage, optimistic
+version dan audit. Upload memakai multipart POST dengan `_method=put` dan
+`logo` JPEG/PNG/WebP <=2048 KB/4096x4096; SVG/non-image ditolak. `remove_logo`
+boolean opsional; true bersama upload ditolak 422. Tanpa keduanya logo lama
+dipertahankan. Profil dan logo sukses bersama atau rollback; replace/remove
+membersihkan file lama setelah commit. Logo_id bukan input yang diperbolehkan.
+
+GET settings menambahkan `settings.logo_url: string|null`. Shared Inertia untuk
+guest maupun authenticated berisi `name: "Saka POS"` dan `branding: {logo_url}`
+saja; alamat/kontak toko tidak diekspor lewat branding. Contract publik
+Platform/CompanySettings/CompanyBranding::logoUrl memiliki consumer middleware.
+CompanyProfile/read dan snapshot invoice tetap tanpa logo, tidak ditulis ulang.
+
+GET `/branding/logo/{id}` bernama `platform.company-settings.logo` publik
+untuk login, hanya ID ULID logo singleton yang masih digunakan. Binary WebP
+<=512x512 tanpa upscale, nosniff, cache public max-age=3600. ID lama/hilang/
+file hilang/malformed mengembalikan 404. File asli upload tidak dipublikasikan;
+file re-encode disimpan pada disk local privat `company-logos/{ULID}.webp`.

@@ -53,6 +53,8 @@ class CompanyLogoTest extends TestCase
         $this->assertSame([512, 256], [$size[0], $size[1]]);
         $this->assertArrayNotHasKey('logo_id', app(CompanyProfile::class)->read());
         $this->assertArrayNotHasKey('logo_url', app(CompanyProfile::class)->read());
+        $this->get('/platform/company-settings')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('settings.logo_url', route('platform.company-settings.logo', ['id' => $id])));
         $this->app['auth']->forgetGuards();
         $this->get('/branding/logo/'.$id)->assertOk()->assertHeader('Content-Type', 'image/webp')->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->get('/login')->assertInertia(fn (Assert $page) => $page->where('name', 'Saka POS')
