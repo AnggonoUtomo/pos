@@ -42,6 +42,8 @@ class DashboardTest extends TestCase
         $user = User::factory()->create()->assignRole(Role::findOrCreate('super-system', 'web'));
         $this->actingAs($user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
             ->where('summary.sales.count', 0)->where('summary.sales.total', '0.00')
+            ->where('summary.sales_periods.week.count', 0)->where('summary.sales_periods.week.total', '0.00')
+            ->where('summary.sales_periods.month.count', 0)->where('summary.sales_periods.month.total', '0.00')
             ->where('summary.purchases.count', 0)->where('summary.purchases.total_value', '0.000000')
             ->where('summary.payments.incoming', '0.000000')->where('summary.payments.outgoing', '0.000000')
             ->where('summary.stock.count', 0)->where('summary.stock.total_value', '0.000000')
@@ -102,6 +104,56 @@ class DashboardTest extends TestCase
                 'idempotency_key' => strtolower((string) Str::ulid()), 'number' => 'QA-RECENT-'.$i]));
         }
         $this->actingAs($this->operator(['sales.pos.invoices.view']))->get('/dashboard')->assertInertia(fn (Assert $page) => $page->has('recent_sales', 5));
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('salesPeriodDates')]
+    public function test_sales_periods_use_calendar_wib_boundaries(string $today, string $weekFrom, string $weekTo, string $monthFrom, string $monthTo): void
+    {
+        config(['app.timezone' => 'UTC']);
+        $this->travelTo(Carbon::parse($today.'T00:30:00+07:00'));
+        $invoice = ReturnRefundFixture::invoice();
+        $source = (array) DB::table('sales_invoices')->where('id', $invoice['id'])->first();
+        DB::table('sales_invoices')->update(['posted_at' => '2020-01-01 00:00:00']);
+        $dates = [];
+        foreach ([[$weekFrom, $weekTo], [$monthFrom, $monthTo]] as [$from, $to]) {
+            $start = Carbon::parse($from, 'Asia/Jakarta')->utc();
+            $end = Carbon::parse($to, 'Asia/Jakarta')->addDay()->utc();
+            foreach ([$start->copy()->subSecond(), $start, $end->copy()->subSecond(), $end] as $date) {
+                $dates[$date->toDateTimeString()] = true;
+            }
+        }
+        foreach (array_keys($dates) as $i => $postedAt) {
+            DB::table('sales_invoices')->insert(array_replace($source, [
+                'id' => strtolower((string) Str::ulid()), 'idempotency_key' => strtolower((string) Str::ulid()),
+                'number' => 'QA-PERIOD-'.$i, 'posted_at' => $postedAt, 'total' => '1234.56',
+            ]));
+        }
+        $expected = fn (string $from, string $to) => count(array_filter(array_keys($dates), fn ($date) =>
+            $date >= Carbon::parse($from, 'Asia/Jakarta')->utc()->toDateTimeString()
+            && $date < Carbon::parse($to, 'Asia/Jakarta')->addDay()->utc()->toDateTimeString()));
+        $weekCount = $expected($weekFrom, $weekTo);
+        $monthCount = $expected($monthFrom, $monthTo);
+        $before = SalesReturnFixture::fingerprint();
+        $this->actingAs($this->operator(['reporting.operational.view']))->get('/dashboard')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.sales_periods.week.from', $weekFrom)->where('summary.sales_periods.week.to', $weekTo)
+                ->where('summary.sales_periods.week.count', $weekCount)
+                ->where('summary.sales_periods.week.total', (string) \Brick\Math\BigDecimal::of('1234.56')->multipliedBy($weekCount))
+                ->where('summary.sales_periods.month.from', $monthFrom)->where('summary.sales_periods.month.to', $monthTo)
+                ->where('summary.sales_periods.month.count', $monthCount)
+                ->where('summary.sales_periods.month.total', (string) \Brick\Math\BigDecimal::of('1234.56')->multipliedBy($monthCount))
+                ->missing('summary.sales_periods.week.total_cost')->missing('summary.sales_periods.month.total_cost')
+                ->where('recent_sales', null));
+        $this->assertSame($before, SalesReturnFixture::fingerprint());
+    }
+
+    public static function salesPeriodDates(): array
+    {
+        return [
+            'sunday and month rollover' => ['2026-11-01', '2026-10-26', '2026-11-01', '2026-11-01', '2026-11-30'],
+            'monday and year rollover' => ['2026-12-28', '2026-12-28', '2027-01-03', '2026-12-01', '2026-12-31'],
+            'leap month' => ['2028-02-29', '2028-02-28', '2028-03-05', '2028-02-01', '2028-02-29'],
+        ];
     }
 
     private function operator(array $permissions): User
