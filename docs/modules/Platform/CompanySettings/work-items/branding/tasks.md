@@ -1,5 +1,27 @@
 # Tasks: Branding Dan Pengaturan Toko
 
+## Koreksi Ukuran Logo: 5 Desember 2026
+
+- [x] Scope: hanya tampilan logo sidebar/login; upload dan data tidak berubah.
+- [x] Perbesar logo, hilangkan latar accent, susun nama Saka POS di bawahnya.
+- [x] Periksa sidebar expanded/collapsed, login desktop/tablet, lint dan build.
+- [x] Catat hasil dan commit; tidak mengulang regresi backend yang tidak berubah.
+
+Hasil koreksi: logo sidebar 160x80, collapse 40x40; login 192x96, object-contain
+tanpa memotong gambar. Nama di bawah logo dan disembunyikan ketika collapse.
+Latar accent wadah sidebar/login serta latar putih buatan pada gambar dilepas;
+warna/background yang sudah menjadi bagian file logo tetap dipertahankan.
+ESLint scoped, TypeScript dan build PASS (12,51 detik). QA Chrome/Playwright
+existing PASS pada desktop 1440x1000 dan tablet 1024x768: ukuran, posisi nama,
+latar transparan, expanded/collapsed, tanpa overflow/console error. DevTools MCP
+tidak tersedia di tool discovery; fallback terisolasi tanpa instalasi dependency.
+Fixture pertama belum memiliki nama toko wajib; dilengkapi lalu lanjut fixture
+sama, tanpa mengulang migration fixture/build. Bukti lokal:
+`storage/framework/testing/company-branding-34d7357d65412c6a/report.json` dan
+screenshot `brand-*.png`. Mode harness `QA_BRANDING_LAYOUT_ONLY=1` hanya menguji
+presentasi, bukan mengulang semua regresi CRUD. Backend, database toko,
+konfigurasi upload dan installer tidak diubah.
+
 ## Sebelum Mulai
 
 - [x] Baca aturan/konteks, arsitektur/folder, module dan alur upload existing.

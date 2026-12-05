@@ -14,7 +14,7 @@ export default function AppLogoIcon({ src, ...props }: SVGAttributes<SVGElement>
                 src={logo}
                 alt={APP_NAME}
                 decoding="async"
-                className={cn('rounded-sm bg-white object-contain p-0.5', props.className)}
+                className={cn('object-contain', props.className)}
                 width={props.width}
                 height={props.height}
                 style={props.style}

@@ -7,6 +7,9 @@
    Periksa preview; memilih file belum menyimpan. SVG tidak diterima.
 4. Klik **Simpan pengaturan** atau Ctrl+Enter. Setelah berhasil, logo digunakan
    pada login dan header sidebar, termasuk saat sidebar diperkecil.
+   Pada login dan sidebar terbuka, logo diperbesar tanpa latar accent dan
+   tulisan Saka POS berada di bawahnya. Saat sidebar diperkecil, hanya logo
+   ditampilkan agar navigasi tetap ringkas.
 5. Untuk mengganti, pilih file baru lalu simpan. **Hapus logo** menandai logo
    untuk dihapus saat Simpan; **Batalkan perubahan logo** membatalkan pilihan
    file atau rencana penghapusan yang belum disimpan.

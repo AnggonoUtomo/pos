@@ -256,17 +256,17 @@ export function AppSidebar() {
     }, []);
     return (
         <Sidebar collapsible="icon" variant="sidebar">
-            <SidebarHeader className="h-[76px] justify-center px-4 group-data-[collapsible=icon]:px-2">
+            <SidebarHeader className="h-36 justify-center px-4 group-data-[collapsible=icon]:h-[76px] group-data-[collapsible=icon]:px-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             tooltip="Dasbor"
-                            className="h-12 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! hover:bg-transparent"
+                            className="h-28 flex-col gap-1 p-0 group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-12! hover:bg-transparent active:bg-transparent"
                             asChild
                         >
                             <Link href="/dashboard">
-                                <AppLogo />
+                                <AppLogo stacked />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

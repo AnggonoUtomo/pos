@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 assert(process.env.QA_PLAYWRIGHT_MODULE, 'Gunakan Playwright existing.');
 const { chromium } = createRequire(import.meta.url)(process.env.QA_PLAYWRIGHT_MODULE);
 const continuation = process.env.QA_BRANDING_CONTINUE;
+const layoutOnly = process.env.QA_BRANDING_LAYOUT_ONLY === '1';
 assert(!continuation || /^[a-f0-9]{16}$/.test(continuation), 'ID resume tidak valid.');
 const id = continuation ?? randomBytes(8).toString('hex');
 const artifacts = path.join(root, 'storage/framework/testing', `company-branding-${id}`);
@@ -125,82 +126,123 @@ try {
     const guestContext = await makeContext({ width: 1024, height: 768 });
     const guest = await guestContext.newPage();
     guest.on('pageerror', (error) => errors.push(error.message));
-    if (!continuation) {
+    if (layoutOnly) {
         await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');
-        await page.getByLabel('Alamat', { exact: true }).fill('Alamat latihan QA');
-        await page.getByLabel('Telepon', { exact: true }).fill('021-0000000');
-        await page.getByLabel('Catatan struk', { exact: true }).fill('Terima kasih QA');
-        await page
-            .getByLabel('File logo', { exact: true })
-            .setInputFiles({ name: 'invalid.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
-        await page.locator('aside[aria-label="Logo toko"]').getByText('Pilih JPG, PNG atau WebP maksimal 2 MB.', { exact: true }).waitFor();
         await upload();
-        await preview().evaluate((img) => img.decode());
-        assert.match(await preview().getAttribute('src'), /^blob:/);
         await save();
-        const first = await preview().getAttribute('src');
-        assert.match(first, /\/branding\/logo\//);
-        await sidebar().evaluate((img) => img.decode());
-        assert.equal(await sidebar().getAttribute('src'), first);
-        const binary = await page.request.get(first);
-        assert.equal(binary.status(), 200);
-        assert.match(binary.headers()['content-type'], /image\/webp/);
-        assert.deepEqual(await preview().evaluate((img) => [img.naturalWidth, img.naturalHeight]), [512, 256]);
-        await page.reload();
-        await preview().evaluate((img) => img.decode());
-        assert.equal(await preview().getAttribute('src'), first);
-        await shot('settings-desktop');
+        const checkBrand = async (target, container, minWidth, minHeight) => {
+            const logo = container.locator('img[alt="Saka POS"]');
+            await logo.evaluate((img) => img.decode());
+            const box = await logo.boundingBox();
+            const name = await container.getByText('Saka POS', { exact: true }).boundingBox();
+            assert(box.width >= minWidth && box.height >= minHeight, 'Ukuran logo jelas');
+            assert(name.y >= box.y + box.height, 'Nama di bawah logo');
+            assert.equal(await logo.evaluate((img) => getComputedStyle(img).backgroundColor), 'rgba(0, 0, 0, 0)');
+            assert.equal(
+                await container
+                    .locator('a')
+                    .first()
+                    .evaluate((link) => getComputedStyle(link).backgroundColor),
+                'rgba(0, 0, 0, 0)',
+            );
+            assert(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        };
+        const header = page.locator('[data-sidebar="header"]');
+        await checkBrand(page, header, 150, 80);
+        await shot('brand-sidebar-expanded');
         await page.getByRole('button', { name: 'Toggle Sidebar', exact: true }).first().click();
-        assert(await sidebar().isVisible());
-        await shot('settings-sidebar-collapsed');
-        checks.push('Validasi SVG, preview lokal, upload/simpan/reload WebP 512x256, sidebar expanded/collapsed PASS');
+        await sidebar().evaluate((img) => img.decode());
+        const collapsed = await sidebar().boundingBox();
+        assert(collapsed.width >= 38 && collapsed.height >= 38);
+        await shot('brand-sidebar-collapsed');
         await guest.goto(`${url}/login`);
-        await guest.getByRole('img', { name: 'Saka POS', exact: true }).evaluate((img) => img.decode());
-        assert.equal(await guest.getByRole('img', { name: 'Saka POS', exact: true }).getAttribute('src'), first);
-        await shot('login-logo', guest);
-        checks.push('Login guest memakai logo sama dan title Saka POS PASS');
-        await page.getByRole('button', { name: 'Hapus logo', exact: true }).click();
-        await page.getByRole('button', { name: 'Batalkan perubahan logo', exact: true }).click();
-        assert.equal(await preview().getAttribute('src'), first);
-        await upload('replacement.png');
-        await save();
-        second = await preview().getAttribute('src');
-        assert.notEqual(second, first);
-        assert.equal((await page.request.get(first)).status(), 404);
-        await page.addInitScript(() => localStorage.setItem('appearance', 'dark'));
+        await checkBrand(guest, guest.locator('body'), 190, 96);
+        await shot('brand-login-tablet', guest);
+        await guest.setViewportSize({ width: 1440, height: 1000 });
+        await shot('brand-login-desktop', guest);
         await page.setViewportSize({ width: 1024, height: 768 });
-        await page.reload();
-        await preview().evaluate((img) => img.decode());
-        await shot('settings-dark-tablet');
-        checks.push('Replace/undo, old URL 404 dan dark tablet PASS');
+        await page.getByRole('button', { name: 'Toggle Sidebar', exact: true }).first().click();
+        await checkBrand(page, header, 150, 80);
+        await shot('brand-sidebar-tablet');
+        checks.push('Logo besar transparan; nama di bawah; sidebar expanded/collapsed dan login desktop/tablet PASS');
     } else {
-        await preview().evaluate((img) => img.decode());
-        second = await preview().getAttribute('src');
-        await guest.goto(`${url}/login`);
-        checks.push('Resume fixture sama; hasil upload/login/sidebar sebelumnya dipakai kembali.');
+        if (!continuation) {
+            await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');
+            await page.getByLabel('Alamat', { exact: true }).fill('Alamat latihan QA');
+            await page.getByLabel('Telepon', { exact: true }).fill('021-0000000');
+            await page.getByLabel('Catatan struk', { exact: true }).fill('Terima kasih QA');
+            await page
+                .getByLabel('File logo', { exact: true })
+                .setInputFiles({ name: 'invalid.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
+            await page.locator('aside[aria-label="Logo toko"]').getByText('Pilih JPG, PNG atau WebP maksimal 2 MB.', { exact: true }).waitFor();
+            await upload();
+            await preview().evaluate((img) => img.decode());
+            assert.match(await preview().getAttribute('src'), /^blob:/);
+            await save();
+            const first = await preview().getAttribute('src');
+            assert.match(first, /\/branding\/logo\//);
+            await sidebar().evaluate((img) => img.decode());
+            assert.equal(await sidebar().getAttribute('src'), first);
+            const binary = await page.request.get(first);
+            assert.equal(binary.status(), 200);
+            assert.match(binary.headers()['content-type'], /image\/webp/);
+            assert.deepEqual(await preview().evaluate((img) => [img.naturalWidth, img.naturalHeight]), [512, 256]);
+            await page.reload();
+            await preview().evaluate((img) => img.decode());
+            assert.equal(await preview().getAttribute('src'), first);
+            await shot('settings-desktop');
+            await page.getByRole('button', { name: 'Toggle Sidebar', exact: true }).first().click();
+            assert(await sidebar().isVisible());
+            await shot('settings-sidebar-collapsed');
+            checks.push('Validasi SVG, preview lokal, upload/simpan/reload WebP 512x256, sidebar expanded/collapsed PASS');
+            await guest.goto(`${url}/login`);
+            await guest.getByRole('img', { name: 'Saka POS', exact: true }).evaluate((img) => img.decode());
+            assert.equal(await guest.getByRole('img', { name: 'Saka POS', exact: true }).getAttribute('src'), first);
+            await shot('login-logo', guest);
+            checks.push('Login guest memakai logo sama dan title Saka POS PASS');
+            await page.getByRole('button', { name: 'Hapus logo', exact: true }).click();
+            await page.getByRole('button', { name: 'Batalkan perubahan logo', exact: true }).click();
+            assert.equal(await preview().getAttribute('src'), first);
+            await upload('replacement.png');
+            await save();
+            second = await preview().getAttribute('src');
+            assert.notEqual(second, first);
+            assert.equal((await page.request.get(first)).status(), 404);
+            await page.addInitScript(() => localStorage.setItem('appearance', 'dark'));
+            await page.setViewportSize({ width: 1024, height: 768 });
+            await page.reload();
+            await preview().evaluate((img) => img.decode());
+            await shot('settings-dark-tablet');
+            checks.push('Replace/undo, old URL 404 dan dark tablet PASS');
+        } else {
+            await preview().evaluate((img) => img.decode());
+            second = await preview().getAttribute('src');
+            await guest.goto(`${url}/login`);
+            checks.push('Resume fixture sama; hasil upload/login/sidebar sebelumnya dipakai kembali.');
+        }
+        const viewerContext = await makeContext({ width: 1024, height: 768 });
+        const viewer = await viewerContext.newPage();
+        viewer.on('pageerror', (error) => errors.push(error.message));
+        await login(viewer, 'viewer');
+        await viewer.goto(`${url}/platform/company-settings`);
+        assert(await viewer.getByLabel('Nama toko', { exact: true }).isDisabled());
+        assert(await viewer.getByLabel('File logo', { exact: true }).isDisabled());
+        assert.equal(await viewer.getByRole('button', { name: 'Simpan pengaturan', exact: true }).count(), 0);
+        assert.equal(
+            (await viewer.request.put(`${url}/platform/company-settings`, { data: { name: 'Tidak boleh', version: 2, remove_logo: true } })).status(),
+            419,
+        );
+        await shot('settings-readonly-tablet', viewer);
+        checks.push('View-only UI disabled; request tanpa CSRF ditolak 419. Permission 403 terverifikasi oleh feature test PASS');
+        await page.getByRole('button', { name: 'Hapus logo', exact: true }).click();
+        await save();
+        assert.equal(await preview().count(), 0);
+        assert.equal(await sidebar().count(), 0);
+        assert.equal((await page.request.get(second)).status(), 404);
+        await guest.reload();
+        assert.equal(await guest.getByRole('img', { name: 'Saka POS', exact: true }).evaluate((node) => node.tagName.toLowerCase()), 'svg');
+        checks.push('Hapus tersimpan dan fallback ikon login/sidebar PASS');
     }
-    const viewerContext = await makeContext({ width: 1024, height: 768 });
-    const viewer = await viewerContext.newPage();
-    viewer.on('pageerror', (error) => errors.push(error.message));
-    await login(viewer, 'viewer');
-    await viewer.goto(`${url}/platform/company-settings`);
-    assert(await viewer.getByLabel('Nama toko', { exact: true }).isDisabled());
-    assert(await viewer.getByLabel('File logo', { exact: true }).isDisabled());
-    assert.equal(await viewer.getByRole('button', { name: 'Simpan pengaturan', exact: true }).count(), 0);
-    assert.equal(
-        (await viewer.request.put(`${url}/platform/company-settings`, { data: { name: 'Tidak boleh', version: 2, remove_logo: true } })).status(),
-        419,
-    );
-    await shot('settings-readonly-tablet', viewer);
-    checks.push('View-only UI disabled; request tanpa CSRF ditolak 419. Permission 403 terverifikasi oleh feature test PASS');
-    await page.getByRole('button', { name: 'Hapus logo', exact: true }).click();
-    await save();
-    assert.equal(await preview().count(), 0);
-    assert.equal(await sidebar().count(), 0);
-    assert.equal((await page.request.get(second)).status(), 404);
-    await guest.reload();
-    assert.equal(await guest.getByRole('img', { name: 'Saka POS', exact: true }).evaluate((node) => node.tagName.toLowerCase()), 'svg');
-    checks.push('Hapus tersimpan dan fallback ikon login/sidebar PASS');
     assert.deepEqual(errors, []);
     await writeFile(path.join(artifacts, 'report.json'), JSON.stringify({ status: 'PASS', checks, errors }, null, 2));
     console.log(JSON.stringify({ status: 'PASS', checks, artifacts }, null, 2));
