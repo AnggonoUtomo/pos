@@ -1,5 +1,43 @@
 # Tasks: Branding Dan Pengaturan Toko
 
+## Increment Crop Logo Dan Pemisah Sidebar
+
+- [x] Tinjau pola crop barang, arsitektur/shared frontend dan branch POS-v.1.1.
+- [x] Pakai ulang crop editor/helper pada shared frontend untuk barang dan logo.
+  - Acceptance: rasio, zoom/posisi, reset/batal/terapkan dan preview sebelum
+    Simpan; tidak import komponen privat Items ke CompanySettings.
+- [x] Tahan simpan selama crop dan beri garis batas area logo/sidebar-menu.
+  - Acceptance: batal menjaga draft sebelumnya, Ctrl+Enter tidak menyimpan saat
+    crop, readonly tetap aman, server tetap kompres WebP <=512.
+- [x] Update panduan, lint/typecheck/build, test helper dan QA alur berubah.
+  - Verification: fixture terisolasi desktop/tablet, crop/apply/cancel/reload,
+    crop barang smoke dan screenshot divider; tanpa migration/data toko.
+- [x] Commit dan push paket pada branch aktif setelah verifikasi lulus.
+
+Hasil increment crop: shared editor dipindah ke components/shared, helper ke
+lib/image-crop.ts, consumer Items tetap memakai alur yang sama. Label/slider
+memakai ID unik; grid slider mengikuti lebar container agar panel logo sempit
+tidak overflow. Tidak ada dependency baru, backend/migration atau data toko
+yang berubah; kompresi server logo <=512 dan barang <=640 tetap berlaku.
+
+Verifikasi: test helper `node scripts/qa/item-image-crop.mjs` PASS (geometri,
+export WebP, fallback PNG, batas ukuran dan kegagalan canvas). ESLint scoped,
+TypeScript, build produksi (35,36 detik) dan cakupan 34 panduan PASS. QA Chrome
+existing/Playwright dengan `QA_BRANDING_LAYOUT_ONLY=1`, `QA_BRANDING_CROP=1`
+PASS desktop/tablet: cancel/reset/rasio/zoom, preview berisi pixel, Ctrl+Enter
+tidak mengirim saat crop, Terapkan belum menyimpan, crop ulang dari sumber asli,
+persist/reload WebP 400x400, pemisah 1px, login/sidebar dan smoke crop barang.
+Tidak ada console/page error. MCP tidak tersedia pada discovery; fallback
+memakai SQLite/cache/storage fixture terisolasi. Bukti lokal tetap pada report
+`company-branding-34d7357d65412c6a/report.json` dan `logo-crop-*.png`.
+
+Pemeriksaan posisi nama sempat membaca animasi sidebar yang belum selesai;
+harness sekarang menunggu kondisi layout stabil. Hanya tail layout/smoke yang
+diulang lewat `QA_BRANDING_LAYOUT_TAIL=1` pada fixture sama; crop/persist/build
+yang sudah lulus tidak diulang. Tail hanya untuk fixture yang sudah memiliki
+hasil crop tersimpan. Screenshot diperiksa; panduan in-app/Markdown dan struktur
+folder diperbarui. Regresi backend tidak diulang karena source backend tetap.
+
 ## Koreksi Ukuran Logo: 5 Desember 2026
 
 - [x] Scope: hanya tampilan logo sidebar/login; upload dan data tidak berubah.

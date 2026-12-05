@@ -127,14 +127,30 @@ try {
     const guest = await guestContext.newPage();
     guest.on('pageerror', (error) => errors.push(error.message));
     if (layoutOnly) {
-        await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');
-        await upload();
-        await save();
+        if (process.env.QA_BRANDING_LAYOUT_TAIL !== '1') {
+            await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');
+            await upload();
+            if (process.env.QA_BRANDING_CROP === '1') {
+                const { prepareLogoCrop } = await import('./company-logo-crop-checks.mjs');
+                await prepareLogoCrop({ page, shot, checks });
+            }
+            await save();
+            if (process.env.QA_BRANDING_CROP === '1') {
+                const { verifyLogoCrop } = await import('./company-logo-crop-checks.mjs');
+                await verifyLogoCrop({ page, checks });
+            }
+        }
         const checkBrand = async (target, container, minWidth, minHeight) => {
             const logo = container.locator('img[alt="Saka POS"]');
             await logo.evaluate((img) => img.decode());
-            const box = await logo.boundingBox();
-            const name = await container.getByText('Saka POS', { exact: true }).boundingBox();
+            let box;
+            let name;
+            for (let i = 0; i < 40; i++) {
+                box = await logo.boundingBox();
+                name = await container.getByText('Saka POS', { exact: true }).boundingBox();
+                if (box.width >= minWidth && box.height >= minHeight && name && name.y >= box.y + box.height) break;
+                await target.waitForTimeout(50);
+            }
             assert(box.width >= minWidth && box.height >= minHeight, 'Ukuran logo jelas');
             assert(name.y >= box.y + box.height, 'Nama di bawah logo');
             assert.equal(await logo.evaluate((img) => getComputedStyle(img).backgroundColor), 'rgba(0, 0, 0, 0)');
@@ -165,6 +181,10 @@ try {
         await checkBrand(page, header, 150, 80);
         await shot('brand-sidebar-tablet');
         checks.push('Logo besar transparan; nama di bawah; sidebar expanded/collapsed dan login desktop/tablet PASS');
+        if (process.env.QA_BRANDING_CROP === '1') {
+            const { checkItemCropMount } = await import('./company-logo-crop-checks.mjs');
+            await checkItemCropMount({ page, checks, png: uploadFixture.stdout });
+        }
     } else {
         if (!continuation) {
             await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');

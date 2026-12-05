@@ -83,6 +83,8 @@ Aturan frontend:
   `resources/js/pages/platform/users`.
 - Komponen fitur diletakkan dekat page.
 - `resources/js/components/shared` hanya untuk komponen lintas fitur yang stabil.
+  `image-crop-editor.tsx` dipakai upload barang dan logo toko, dengan helper murni
+  pada `resources/js/lib/image-crop.ts`; page tidak mengimpor crop privat module lain.
 - `resources/js/hooks/use-permission.ts` adalah hook permission global untuk UX.
 - shadcn/ui dan `lucide-react` menjadi default.
 - Sonner toast digunakan untuk feedback CRUD.

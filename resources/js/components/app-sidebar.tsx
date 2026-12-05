@@ -256,7 +256,7 @@ export function AppSidebar() {
     }, []);
     return (
         <Sidebar collapsible="icon" variant="sidebar">
-            <SidebarHeader className="h-36 justify-center px-4 group-data-[collapsible=icon]:h-[76px] group-data-[collapsible=icon]:px-2">
+            <SidebarHeader className="h-36 shrink-0 justify-center border-b border-[var(--app-border)] px-4 group-data-[collapsible=icon]:h-[76px] group-data-[collapsible=icon]:px-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton

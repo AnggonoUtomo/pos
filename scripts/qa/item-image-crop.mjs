@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 
 const module = { exports: {} };
-const code = ts.transpileModule(readFileSync('resources/js/pages/inventory/items/lib/image-crop.ts', 'utf8'), {
+const code = ts.transpileModule(readFileSync('resources/js/lib/image-crop.ts', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText;
 new Function('module', 'exports', code)(module, module.exports);

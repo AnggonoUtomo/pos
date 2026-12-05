@@ -5,6 +5,12 @@
    hanya dapat membaca; izin kelola diperlukan untuk menyimpan perubahan.
 3. Pada **File logo**, pilih JPG/PNG/WebP maksimal 2 MB dan 4096x4096 piksel.
    Periksa preview; memilih file belum menyimpan. SVG tidak diterima.
+   Klik ikon **Potong logo** untuk mengatur rasio, zoom dan posisi. Area crop
+   dapat digeser; periksa preview lalu klik **Terapkan crop**. Tombol ini hanya
+   mengganti file pada form, belum menyimpan ke toko. **Batal crop** menjaga
+   pilihan sebelumnya; **Atur ulang crop** mengembalikan zoom/posisi awal.
+   Selesaikan atau batalkan crop sebelum menyimpan. Untuk memotong ulang logo
+   yang sudah tersimpan, pilih kembali file sumbernya dahulu.
 4. Klik **Simpan pengaturan** atau Ctrl+Enter. Setelah berhasil, logo digunakan
    pada login dan header sidebar, termasuk saat sidebar diperkecil.
    Pada login dan sidebar terbuka, logo diperbesar tanpa latar accent dan

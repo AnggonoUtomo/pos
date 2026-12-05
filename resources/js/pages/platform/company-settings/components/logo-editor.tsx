@@ -1,10 +1,11 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import InputError from '@/components/input-error';
+import { ImageCropEditor } from '@/components/shared/image-crop-editor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ImagePlus, RotateCcw, Trash2 } from 'lucide-react';
+import { Crop, ImagePlus, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export function LogoEditor({
@@ -15,6 +16,7 @@ export function LogoEditor({
     error,
     onChange,
     onError,
+    onEditingChange,
 }: {
     currentUrl: string | null;
     file: File | null;
@@ -23,9 +25,16 @@ export function LogoEditor({
     error?: string;
     onChange: (file: File | null, removed: boolean) => void;
     onError: (message: string) => void;
+    onEditingChange: (editing: boolean) => void;
 }) {
     const input = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const [original, setOriginal] = useState<File | null>(null);
+    const [cropping, setCropping] = useState(false);
+    const editCrop = (open: boolean) => {
+        setCropping(open);
+        onEditingChange(open);
+    };
     useEffect(() => {
         if (!file) {
             setPreview(null);
@@ -37,6 +46,7 @@ export function LogoEditor({
     }, [file]);
     const reset = (remove: boolean) => {
         if (input.current) input.current.value = '';
+        setOriginal(null);
         onChange(null, remove);
     };
     return (
@@ -64,7 +74,7 @@ export function LogoEditor({
                         id="company-logo"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
-                        disabled={disabled}
+                        disabled={disabled || cropping}
                         aria-invalid={Boolean(error)}
                         aria-describedby="company-logo-limit"
                         onChange={(event) => {
@@ -75,6 +85,7 @@ export function LogoEditor({
                                 onError('Pilih JPG, PNG atau WebP maksimal 2 MB.');
                                 return;
                             }
+                            setOriginal(chosen);
                             onChange(chosen, false);
                         }}
                     />
@@ -86,16 +97,23 @@ export function LogoEditor({
                 <div className="flex items-center justify-end gap-1 border-t pt-3">
                     {[
                         {
+                            label: 'Potong logo',
+                            icon: Crop,
+                            disabled: disabled || cropping || !file,
+                            action: () => editCrop(true),
+                            color: 'text-sky-600 dark:text-sky-300',
+                        },
+                        {
                             label: 'Hapus logo',
                             icon: Trash2,
-                            disabled: disabled || removed || (!file && !currentUrl),
+                            disabled: disabled || cropping || removed || (!file && !currentUrl),
                             action: () => reset(Boolean(currentUrl)),
                             color: 'text-rose-600 dark:text-rose-300',
                         },
                         {
                             label: 'Batalkan perubahan logo',
                             icon: RotateCcw,
-                            disabled: disabled || (!file && !removed),
+                            disabled: disabled || cropping || (!file && !removed),
                             action: () => reset(false),
                             color: 'text-amber-600 dark:text-amber-300',
                         },
@@ -117,6 +135,17 @@ export function LogoEditor({
                         </Tooltip>
                     ))}
                 </div>
+                {cropping && file && (
+                    <ImageCropEditor
+                        file={original ?? file}
+                        label="Crop logo"
+                        onCancel={() => editCrop(false)}
+                        onApply={(result) => {
+                            onChange(result, false);
+                            editCrop(false);
+                        }}
+                    />
+                )}
             </div>
         </aside>
     );

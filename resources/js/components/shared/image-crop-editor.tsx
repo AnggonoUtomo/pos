@@ -3,13 +3,24 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cropImageFile, cropRectangle } from '@/lib/image-crop';
 import { Check, ImageOff, LoaderCircle, RotateCcw, X } from 'lucide-react';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { cropImageFile, cropRectangle } from '../lib/image-crop';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 
 const initialPosition = { zoom: 1, horizontal: 50, vertical: 50 };
 
-export function ImageCropEditor({ file, onApply, onCancel }: { file: File; onApply: (file: File) => void; onCancel: () => void }) {
+export function ImageCropEditor({
+    file,
+    onApply,
+    onCancel,
+    label = 'Crop gambar barang',
+}: {
+    file: File;
+    onApply: (file: File) => void;
+    onCancel: () => void;
+    label?: string;
+}) {
+    const id = useId();
     const canvas = useRef<HTMLCanvasElement>(null);
     const alive = useRef(true);
     const drag = useRef<{ x: number; y: number; horizontal: number; vertical: number } | null>(null);
@@ -86,7 +97,7 @@ export function ImageCropEditor({ file, onApply, onCancel }: { file: File; onApp
         }));
     };
     return (
-        <section aria-label="Crop gambar barang" className="w-full space-y-3 border-t pt-4" aria-busy={busy}>
+        <section aria-label={label} className="@container w-full space-y-3 border-t pt-4" aria-busy={busy}>
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label>Rasio crop</Label>
                 <ToggleGroup
@@ -148,7 +159,7 @@ export function ImageCropEditor({ file, onApply, onCancel }: { file: File; onApp
                     <LoaderCircle aria-label="Memuat gambar crop" className="size-5 animate-spin text-teal-600" />
                 )}
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 @sm:grid-cols-3">
                 {(
                     [
                         ['zoom', 'Zoom', 1, 3, 0.1],
@@ -157,9 +168,9 @@ export function ImageCropEditor({ file, onApply, onCancel }: { file: File; onApp
                     ] as const
                 ).map(([key, label, min, max, step]) => (
                     <div key={key} className="space-y-2">
-                        <Label htmlFor={`image-crop-${key}`}>{label}</Label>
+                        <Label htmlFor={`${id}-${key}`}>{label}</Label>
                         <input
-                            id={`image-crop-${key}`}
+                            id={`${id}-${key}`}
                             type="range"
                             min={min}
                             max={max}

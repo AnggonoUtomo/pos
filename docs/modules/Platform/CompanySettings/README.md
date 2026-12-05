@@ -21,3 +21,8 @@ mengikuti version/audit/transaction, cleanup lama setelah commit dan cleanup
 baru pada rollback. Logo tidak memakai model Media Library privat Inventory.
 Nama aplikasi Saka POS terpisah dari nama toko. Backup SQL tidak mencakup
 binary logo; salin company-logos bersama file gambar lain untuk restore lengkap.
+
+Crop logo memakai shared ImageCropEditor dan helper frontend bersama Items,
+tanpa dependency ke komponen privat Items. Crop/preview hanya mengubah file draft;
+Simpan dan Ctrl+Enter ditahan selama editor terbuka. Server tetap memvalidasi
+dan mengompres logo. Tidak ada perubahan schema atau snapshot transaksi.

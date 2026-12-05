@@ -10,7 +10,7 @@ import AppLayout from '@/layouts/app-layout';
 import { APP_NAME } from '@/lib/app-brand';
 import { Head, useForm } from '@inertiajs/react';
 import { Building2, CheckCircle2, LoaderCircle, MapPin, Phone, ReceiptText, Save, ShieldCheck, Store } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { LogoEditor } from './components/logo-editor';
 
@@ -30,6 +30,7 @@ export default function CompanySettings({ settings }: { settings: Settings }) {
     const editable = can('platform.company-settings.manage');
     const form = useForm(values(settings));
     const formRef = useRef<HTMLFormElement>(null);
+    const [cropping, setCropping] = useState(false);
     useEffect(() => {
         const key = (event: KeyboardEvent) => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && editable) {
@@ -72,7 +73,7 @@ export default function CompanySettings({ settings }: { settings: Settings }) {
                     className="space-y-5"
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (disabled) return;
+                        if (disabled || cropping) return;
                         form.transform((data) => (data.logo ? { ...data, _method: 'put' } : data));
                         const options: Parameters<typeof form.put>[1] = {
                             preserveScroll: true,
@@ -167,6 +168,7 @@ export default function CompanySettings({ settings }: { settings: Settings }) {
                             removed={form.data.remove_logo}
                             disabled={disabled}
                             error={form.errors.logo ?? form.errors.remove_logo}
+                            onEditingChange={setCropping}
                             onChange={(logo, remove_logo) => {
                                 form.clearErrors('logo', 'remove_logo');
                                 form.setData((data) => ({ ...data, logo, remove_logo }));
@@ -184,7 +186,7 @@ export default function CompanySettings({ settings }: { settings: Settings }) {
                             {form.isDirty ? 'Perubahan belum disimpan' : 'Pengaturan tersimpan'}
                         </div>
                         {editable && (
-                            <Button type="submit" disabled={form.processing}>
+                            <Button type="submit" disabled={form.processing || cropping}>
                                 {form.processing ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}Simpan pengaturan
                             </Button>
                         )}

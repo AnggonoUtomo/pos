@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { ImageCropEditor } from '@/components/shared/image-crop-editor';
 import { ItemImage } from '@/components/shared/item-image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Crop, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { ImageCropEditor } from './image-crop-editor';
 
 export function ImageEditor({
     currentUrl,
