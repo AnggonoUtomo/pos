@@ -31,6 +31,7 @@ export default {
                 'Pilih pelanggan melalui autocomplete. Harga mengikuti satuan dan level; isi diskon/pajak bila berlaku.',
                 'Klik Periksa keranjang. Jika valid, buka Pembayaran dan isi metode/nominal sesuai uang diterima.',
                 'Klik Bayar dan posting sekali, tunggu bukti, periksa kembalian lalu cetak melalui browser.',
+                'Logo struk mengikuti Pengaturan toko. Tunggu gambar siap; bila pengaturan baru diubah, muat ulang bukti sebelum cetak. Identitas dan angka transaksi tetap snapshot asal.',
             ],
         },
         {

@@ -18,6 +18,10 @@ set_exception_handler(static function (Throwable $error) use (&$stage): never {
     fwrite(STDERR, 'FAIL aktivasi branding: '.$stage.' ('.class_basename($error).').'.PHP_EOL);
     exit(1);
 });
+if (count($argv) > 2 || (isset($argv[1]) && $argv[1] !== '--receipt-logo-position')) {
+    throw new LogicException('Mode aktivasi tidak valid.');
+}
+$receiptPosition = ($argv[1] ?? '') === '--receipt-logo-position';
 if (DB::connection()->getDriverName() !== 'mysql' || ! in_array(app()->environment(), ['local', 'production'], true)) {
     throw new LogicException('Aktivasi hanya MySQL instalasi existing.');
 }
@@ -63,9 +67,9 @@ try {
     }
     $oldMigrations = DB::table('migrations')->pluck('migration')->all();
     $stage = 'migration';
-    $migration = '2026_12_05_000001_add_logo_id_to_company_settings';
+    $migration = $receiptPosition ? '2026_12_05_000002_add_receipt_logo_position_to_company_settings' : '2026_12_05_000001_add_logo_id_to_company_settings';
     $path = 'app/Modules/Platform/CompanySettings/Database/Migrations/'.$migration.'.php';
-    if (Artisan::call('migrate', ['--path' => $path, '--force' => true]) !== 0 || ! Schema::hasColumn('company_settings', 'logo_id')) {
+    if (Artisan::call('migrate', ['--path' => $path, '--force' => true]) !== 0 || ! Schema::hasColumn('company_settings', $receiptPosition ? 'receipt_logo_position' : 'logo_id')) {
         throw new RuntimeException('Migration logo gagal.');
     }
     $added = array_values(array_diff(DB::table('migrations')->pluck('migration')->all(), $oldMigrations));

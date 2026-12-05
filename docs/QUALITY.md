@@ -17,6 +17,18 @@ ulang semua tema/viewport. Ulang gate hanya untuk perubahan yang memengaruhinya.
 
 ## Matriks Verifikasi
 
+### Logo Dan Posisi Struk
+
+`QA_RECEIPT_BRANDING=1` pada `node scripts/qa/company-branding-browser.mjs`
+memakai Playwright existing dan fixture branding SQLite/cache/storage terisolasi.
+`QA_BRANDING_CONTINUE` dapat melanjutkan fixture yang sama; baseline invoice,
+stok/FIFO/pembayaran disimpan dan diverifikasi tanpa reseed/duplikasi invoice.
+Memeriksa konfigurasi left/top/right/hidden, print-media 58/80 mm/A4, nama panjang,
+metadata bukti terbaru pada tab lama, header POS/sidebar, gambar lambat dan tanpa
+logo. window.print diganti stub di QA; tidak mengirim job printer fisik.
+Aktivasi spesifik memakai `activate-company-branding-local.php --receipt-logo-position`,
+backup/restore terverifikasi dan fingerprint data existing, tanpa seeder/role.
+
 ### Viewer Audit Log
 
 `php artisan test --compact tests/Feature/Modules/Platform/AuditLog

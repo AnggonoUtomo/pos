@@ -12,6 +12,7 @@ assert(process.env.QA_PLAYWRIGHT_MODULE, 'Gunakan Playwright existing.');
 const { chromium } = createRequire(import.meta.url)(process.env.QA_PLAYWRIGHT_MODULE);
 const continuation = process.env.QA_BRANDING_CONTINUE;
 const layoutOnly = process.env.QA_BRANDING_LAYOUT_ONLY === '1';
+const receiptMode = process.env.QA_RECEIPT_BRANDING === '1';
 assert(!continuation || /^[a-f0-9]{16}$/.test(continuation), 'ID resume tidak valid.');
 const id = continuation ?? randomBytes(8).toString('hex');
 const artifacts = path.join(root, 'storage/framework/testing', `company-branding-${id}`);
@@ -56,6 +57,18 @@ const fixture = spawnSync('php', [continuation ? 'tests/Browser/company-branding
     windowsHide: true,
 });
 assert.equal(fixture.status, 0, fixture.stderr);
+const receiptFixture = (input) => {
+    const result = spawnSync('php', ['tests/Browser/receipt-branding-fixture.php'], {
+        cwd: root,
+        env,
+        input: JSON.stringify(input),
+        encoding: 'utf8',
+        windowsHide: true,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+};
+const receiptState = receiptMode ? receiptFixture({ operation: 'seed' }) : null;
 const server = spawn('php', ['-S', `127.0.0.1:${port}`, path.join(root, 'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')], {
     cwd: path.join(root, 'public'),
     env,
@@ -126,7 +139,10 @@ try {
     const guestContext = await makeContext({ width: 1024, height: 768 });
     const guest = await guestContext.newPage();
     guest.on('pageerror', (error) => errors.push(error.message));
-    if (layoutOnly) {
+    if (receiptMode) {
+        const { checkReceiptBranding } = await import('./receipt-branding-checks.mjs');
+        await checkReceiptBranding({ page, upload, checks, shot, fixture: receiptFixture, state: receiptState, context, errors });
+    } else if (layoutOnly) {
         if (process.env.QA_BRANDING_LAYOUT_TAIL !== '1') {
             await page.getByLabel('Nama toko', { exact: true }).fill('Toko CCTV QA');
             await upload();
@@ -140,14 +156,14 @@ try {
                 await verifyLogoCrop({ page, checks });
             }
         }
-        const checkBrand = async (target, container, minWidth, minHeight) => {
+        const checkBrand = async (target, container, minWidth, minHeight, caption = 'Saka POS') => {
             const logo = container.locator('img[alt="Saka POS"]');
             await logo.evaluate((img) => img.decode());
             let box;
             let name;
             for (let i = 0; i < 40; i++) {
                 box = await logo.boundingBox();
-                name = await container.getByText('Saka POS', { exact: true }).boundingBox();
+                name = await container.getByText(caption, { exact: true }).boundingBox();
                 if (box.width >= minWidth && box.height >= minHeight && name && name.y >= box.y + box.height) break;
                 await target.waitForTimeout(50);
             }
@@ -164,7 +180,7 @@ try {
             assert(await target.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         };
         const header = page.locator('[data-sidebar="header"]');
-        await checkBrand(page, header, 150, 80);
+        await checkBrand(page, header, 150, 80, 'Point Of Sales');
         await shot('brand-sidebar-expanded');
         await page.getByRole('button', { name: 'Toggle Sidebar', exact: true }).first().click();
         await sidebar().evaluate((img) => img.decode());
@@ -178,7 +194,7 @@ try {
         await shot('brand-login-desktop', guest);
         await page.setViewportSize({ width: 1024, height: 768 });
         await page.getByRole('button', { name: 'Toggle Sidebar', exact: true }).first().click();
-        await checkBrand(page, header, 150, 80);
+        await checkBrand(page, header, 150, 80, 'Point Of Sales');
         await shot('brand-sidebar-tablet');
         checks.push('Logo besar transparan; nama di bawah; sidebar expanded/collapsed dan login desktop/tablet PASS');
         if (process.env.QA_BRANDING_CROP === '1') {

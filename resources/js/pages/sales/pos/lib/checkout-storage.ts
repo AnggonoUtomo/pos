@@ -91,6 +91,13 @@ export function readAttempt(raw: string | null): CheckoutAttempt | null {
 export function isPostedInvoice(value: unknown): value is PostedInvoice {
     if (!record(value) || !id(value.id) || !text(value.number) || !record(value.payments) || !Array.isArray(value.lines) || value.lines.length < 1)
         return false;
+    if (
+        value.branding !== undefined &&
+        (!record(value.branding) ||
+            (value.branding.logo_url !== null && !text(value.branding.logo_url)) ||
+            !['left', 'top', 'right', 'hidden'].includes(String(value.branding.receipt_logo_position)))
+    )
+        return false;
     const monetary = ['subtotal', 'discount_amount', 'tax_amount', 'total'];
     const names = [
         'warehouse_id',

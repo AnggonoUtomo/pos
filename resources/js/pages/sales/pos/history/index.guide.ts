@@ -19,6 +19,7 @@ export default {
             title: 'Cetak ulang dan koreksi',
             steps: [
                 'Cetak bukti transaksi yang sama melalui dialog browser dan printer yang benar.',
+                'Logo dan posisi mengikuti pengaturan toko terkini saat bukti dimuat. Klik Muat ulang bukti bila pengaturan baru diubah; identitas dan angka tetap snapshot asal.',
                 'Jika barang kembali, gunakan Retur Penjualan berdasarkan invoice asal sesuai kewenangan.',
             ],
         },

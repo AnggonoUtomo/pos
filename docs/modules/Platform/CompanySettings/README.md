@@ -26,3 +26,10 @@ Crop logo memakai shared ImageCropEditor dan helper frontend bersama Items,
 tanpa dependency ke komponen privat Items. Crop/preview hanya mengubah file draft;
 Simpan dan Ctrl+Enter ditahan selama editor terbuka. Server tetap memvalidasi
 dan mengompres logo. Tidak ada perubahan schema atau snapshot transaksi.
+
+Posisi logo struk disimpan terpisah sebagai receipt_logo_position:
+left/top/right/hidden, default left. Published CompanyBranding kini menyediakan
+logoUrl dan receiptLogoPosition untuk metadata tampilan. CompanyProfile tetap
+whitelist identitas; snapshot invoice tidak ditambah logo/posisi. Lihat
+[Logo struk](../../../work-items/receipt-branding/README.md). Logo dan posisi
+mengikuti pengaturan terkini saat bukti dimuat, bukan arsip gambar per transaksi.

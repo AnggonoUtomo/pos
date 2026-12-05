@@ -76,6 +76,7 @@ export type RecalledCart = {
 };
 export type CheckoutAttempt = { version: 1; payload: CheckoutPayload; total: string; cart: CartLine[]; methods: PaymentMethod[] };
 export type PostedInvoice = {
+    branding?: import('@/types').CompanyBranding;
     company_snapshot?: { name: string; address: string; phone: string; receipt_footer: string } | null;
     id: string;
     number: string;

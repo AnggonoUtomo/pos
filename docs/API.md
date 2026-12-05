@@ -1334,7 +1334,7 @@ dipertahankan. Profil dan logo sukses bersama atau rollback; replace/remove
 membersihkan file lama setelah commit. Logo_id bukan input yang diperbolehkan.
 
 GET settings menambahkan `settings.logo_url: string|null`. Shared Inertia untuk
-guest maupun authenticated berisi `name: "Saka POS"` dan `branding: {logo_url}`
+guest maupun authenticated berisi `name: "Saka POS"` dan `branding: {logo_url, receipt_logo_position}`
 saja; alamat/kontak toko tidak diekspor lewat branding. Contract publik
 Platform/CompanySettings/CompanyBranding::logoUrl memiliki consumer middleware.
 CompanyProfile/read dan snapshot invoice tetap tanpa logo, tidak ditulis ulang.
@@ -1344,3 +1344,21 @@ untuk login, hanya ID ULID logo singleton yang masih digunakan. Binary WebP
 <=512x512 tanpa upscale, nosniff, cache public max-age=3600. ID lama/hilang/
 file hilang/malformed mengembalikan 404. File asli upload tidak dipublikasikan;
 file re-encode disimpan pada disk local privat `company-logos/{ULID}.webp`.
+
+### Posisi Logo Struk
+
+PUT pengaturan menerima `receipt_logo_position` opsional:
+`left|top|right|hidden`, default database `left`. Tanpa field ini pilihan lama
+dipertahankan; invalid/null/kosong ditolak 422. Permission, version/audit dan
+mekanisme upload tetap sama. GET settings dan shared `branding` menambahkan
+`receipt_logo_position`; shared branding kini berisi URL logo dan enum posisi,
+bukan identitas/kontak toko.
+
+CompanyBranding::receiptLogoPosition adalah published read contract. Response
+POST `/pos/invoices` dan GET `/pos/invoices/{id}` menambahkan
+`branding: {logo_url: string|null, receipt_logo_position}` untuk cetak; bukan
+bagian dari company_snapshot/CompanyProfile atau persistence invoice. Logo dan
+posisi terkini diambil saat response dibuat, termasuk retry dan cetak ulang;
+angka, nama/alamat/footer asal tetap snapshot immutable. Akses bukti tetap
+post-own atau invoices.view. Metadata dibaca sebelum posting agar kegagalan
+dekorasi tidak terjadi setelah commit penjualan.

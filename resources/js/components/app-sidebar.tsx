@@ -266,7 +266,7 @@ export function AppSidebar() {
                             asChild
                         >
                             <Link href="/dashboard">
-                                <AppLogo stacked />
+                                <AppLogo stacked label="Point Of Sales" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -6,6 +6,8 @@ fitur yang tersedia, bukan daftar fitur yang akan dibangun.
 ## Mulai Dari Sini
 
 Identitas aplikasi/toko: [Pengaturan toko dan logo Saka POS](PENGATURAN-TOKO.md).
+Cetak penjualan: [Logo dan posisi pada struk](CETAK-STRUK.md), belum digabungkan
+ke PDF global/per-role lama.
 
 1. Baca [alur global](01-alur-global.md) untuk memahami urutan pekerjaan.
 2. Ikuti [panduan per modul](02-panduan-modul.md) sesuai tahap yang dikerjakan.

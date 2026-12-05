@@ -20,6 +20,8 @@ export default {
                 'Selesaikan atau batalkan crop sebelum Simpan pengaturan atau Ctrl+Enter. Kompresi WebP tetap dilakukan server setelah menyimpan.',
                 'Ikon Hapus logo menandai penghapusan; Batalkan perubahan logo mengembalikan logo tersimpan. Perubahan baru berlaku setelah Simpan pengaturan.',
                 'Logo tampil pada login dan header sidebar. Logo dapat dilihat publik pada halaman login; alamat dan kontak tidak ikut dipublikasikan.',
+                'Pilih Posisi logo pada struk: kiri sejajar nama, atas tengah, kanan, atau tanpa logo. Simpan pengaturan untuk menerapkan; posisi login/sidebar tidak berubah.',
+                'Cetak ulang memakai logo dan posisi terkini ketika bukti dimuat. Identitas dan angka tetap snapshot asal; muat ulang bukti di tab kasir lama setelah mengubah pengaturan.',
             ],
         },
         {

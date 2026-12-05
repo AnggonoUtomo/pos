@@ -5,19 +5,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { LoaderCircle, Printer, RefreshCw } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { localDecimal, money } from '../lib/decimal';
 import type { PostedInvoice } from '../types';
+import { ReceiptCompanyHeader } from './receipt-company-header';
 
 function ReceiptBody({ receipt }: { receipt: PostedInvoice }) {
+    const { branding } = usePage<SharedData>().props;
     return (
-        <article className="space-y-4" data-testid="posted-receipt">
-            {receipt.company_snapshot?.name && (
-                <header className="space-y-1 text-center">
-                    <h2 className="text-lg font-semibold break-words">{receipt.company_snapshot.name}</h2>
-                    {receipt.company_snapshot.address && <p className="text-xs break-words">{receipt.company_snapshot.address}</p>}
-                    {receipt.company_snapshot.phone && <p className="text-xs break-words">{receipt.company_snapshot.phone}</p>}
-                </header>
-            )}
+        <article className="space-y-4" data-testid="posted-receipt" data-receipt-id={receipt.id}>
+            {receipt.company_snapshot?.name && <ReceiptCompanyHeader company={receipt.company_snapshot} branding={receipt.branding ?? branding} />}
             <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
                 <div className="min-w-0">
                     <p className="font-semibold break-all">{receipt.number}</p>
@@ -110,6 +107,22 @@ export function ReceiptDialog({
     onReload: () => void;
 }) {
     const paper = usePage<SharedData>().props.printing?.paper ?? 'a4';
+    const [printing, setPrinting] = useState(false);
+    const printInFlight = useRef(false);
+    const printReceipt = async () => {
+        if (!open || !receipt || loading || printInFlight.current) return;
+        printInFlight.current = true;
+        setPrinting(true);
+        try {
+            const images = Array.from(document.querySelectorAll<HTMLImageElement>('.pos-receipt-print img'));
+            await Promise.allSettled(images.map((image) => image.decode()));
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            if (document.querySelector(`.pos-receipt-print [data-receipt-id="${receipt.id}"]`)) window.print();
+        } finally {
+            printInFlight.current = false;
+            setPrinting(false);
+        }
+    };
     return (
         <>
             <Dialog open={open} onOpenChange={onOpenChange}>
@@ -118,7 +131,7 @@ export function ReceiptDialog({
                     onKeyDown={(event) => {
                         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p' && receipt) {
                             event.preventDefault();
-                            window.print();
+                            void printReceipt();
                         }
                     }}
                 >
@@ -147,8 +160,8 @@ export function ReceiptDialog({
                         <Button variant="outline" disabled={loading} onClick={onReload} title="Muat ulang bukti" aria-label="Muat ulang bukti">
                             <RefreshCw className="text-sky-600 dark:text-sky-300" />
                         </Button>
-                        <Button disabled={!receipt || loading} onClick={() => window.print()}>
-                            <Printer />
+                        <Button disabled={!receipt || loading || printing} onClick={() => void printReceipt()}>
+                            {printing ? <LoaderCircle className="animate-spin" /> : <Printer />}
                             Cetak
                         </Button>
                     </DialogFooter>

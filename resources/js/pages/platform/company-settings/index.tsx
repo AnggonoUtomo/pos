@@ -3,18 +3,28 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { WorkspaceShortcutDropdown } from '@/components/workspace-shortcuts';
 import { usePermission } from '@/hooks/use-permission';
 import AppLayout from '@/layouts/app-layout';
 import { APP_NAME } from '@/lib/app-brand';
+import type { ReceiptLogoPosition } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
 import { Building2, CheckCircle2, LoaderCircle, MapPin, Phone, ReceiptText, Save, ShieldCheck, Store } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { LogoEditor } from './components/logo-editor';
 
-type Settings = { name: string; address: string; phone: string; receipt_footer: string; version: number; logo_url: string | null };
+type Settings = {
+    name: string;
+    address: string;
+    phone: string;
+    receipt_footer: string;
+    version: number;
+    logo_url: string | null;
+    receipt_logo_position: ReceiptLogoPosition;
+};
 const values = (settings: Settings) => ({
     name: settings.name,
     address: settings.address,
@@ -23,6 +33,7 @@ const values = (settings: Settings) => ({
     version: settings.version,
     logo: null as File | null,
     remove_logo: false,
+    receipt_logo_position: settings.receipt_logo_position ?? 'left',
 });
 
 export default function CompanySettings({ settings }: { settings: Settings }) {
@@ -144,10 +155,31 @@ export default function CompanySettings({ settings }: { settings: Settings }) {
                             </div>
                             <div className="flex items-center gap-2 border-y border-[var(--app-border)] bg-[var(--app-panel-strong)] px-5 py-4">
                                 <ReceiptText className="size-5 text-amber-600 dark:text-amber-300" />
-                                <h2 className="font-semibold">Catatan struk</h2>
+                                <h2 className="font-semibold">Pengaturan struk</h2>
                             </div>
                             <div className="space-y-2 p-5">
-                                <Label htmlFor="company-receipt_footer" className="sr-only">
+                                <Label htmlFor="receipt-logo-position">Posisi logo pada struk</Label>
+                                <Select
+                                    value={form.data.receipt_logo_position}
+                                    onValueChange={(value: ReceiptLogoPosition) => form.setData('receipt_logo_position', value)}
+                                    disabled={disabled}
+                                >
+                                    <SelectTrigger
+                                        id="receipt-logo-position"
+                                        className="w-full"
+                                        aria-invalid={Boolean(form.errors.receipt_logo_position)}
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="left">Kiri, sejajar nama toko</SelectItem>
+                                        <SelectItem value="top">Atas tengah</SelectItem>
+                                        <SelectItem value="right">Kanan, sejajar nama toko</SelectItem>
+                                        <SelectItem value="hidden">Tanpa logo</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={form.errors.receipt_logo_position} />
+                                <Label htmlFor="company-receipt_footer" className="mt-5">
                                     Catatan struk
                                 </Label>
                                 <Textarea

@@ -16,6 +16,63 @@
     width: 76mm;
 }
 
+.receipt-company-header {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.5rem;
+    break-inside: avoid;
+}
+
+.receipt-company-logo {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+}
+
+.receipt-company-identity {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.receipt-company-header[data-position='right'] {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+}
+
+.receipt-company-header[data-position='right'] .receipt-company-logo {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.receipt-company-header[data-position='right'] .receipt-company-identity {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.receipt-company-header:is([data-position='top'], [data-position='hidden']) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+}
+
+.receipt-paper:not([data-paper='a4']) .receipt-company-name {
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.receipt-paper[data-paper='58mm'] .receipt-company-header[data-position='left'] {
+    grid-template-columns: 11mm minmax(0, 1fr);
+}
+
+.receipt-paper[data-paper='58mm'] .receipt-company-header[data-position='right'] {
+    grid-template-columns: minmax(0, 1fr) 11mm;
+}
+
+.receipt-paper[data-paper='58mm'] .receipt-company-logo {
+    width: 11mm;
+    height: 11mm;
+}
+
 .receipt-paper:not([data-paper='a4']) :is(p, dt, dd, span, th, td) {
     font-size: 10px;
     line-height: 1.4;

@@ -316,8 +316,8 @@ export default function PosIndex({ warehouses, customers, classificationOptions 
             <main data-pos-view="visual" className="text-foreground flex h-dvh min-h-[32rem] flex-col overflow-hidden bg-[var(--app-workspace)]">
                 <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--app-border)] bg-[var(--app-topbar)] px-4 py-2">
                     <div className="flex items-center gap-3">
-                        <div className="bg-primary-solid text-primary-solid-foreground flex size-9 items-center justify-center rounded-md">
-                            <AppLogoIcon className="size-5 fill-current" />
+                        <div data-testid="pos-brand" className="text-primary flex h-10 w-20 shrink-0 items-center justify-center md:w-24">
+                            <AppLogoIcon className="size-full fill-current" />
                         </div>
                         <h1 className="text-lg font-semibold">POS</h1>
                     </div>

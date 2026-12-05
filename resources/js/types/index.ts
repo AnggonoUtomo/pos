@@ -31,9 +31,12 @@ export interface NavItem {
 
 export type ReceiptPaper = 'a4' | '58mm' | '80mm';
 
+export type ReceiptLogoPosition = 'left' | 'top' | 'right' | 'hidden';
+export type CompanyBranding = { logo_url: string | null; receipt_logo_position: ReceiptLogoPosition };
+
 export interface SharedData {
     name: string;
-    branding?: { logo_url: string | null };
+    branding?: CompanyBranding;
     quote: { message: string; author: string };
     auth: Auth;
     printing?: { paper: ReceiptPaper } | null;

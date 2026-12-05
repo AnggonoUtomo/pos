@@ -45,6 +45,14 @@ Published SalesReportReader dikonsumsi Reporting/OperationalReports untuk
 ringkasan readonly. Detail MVP/QA pada [checklist](../../../work-items/mvp-ready/tasks.md)
 dan ADR-019; identitas struk lama tidak ditulis ulang.
 
+Logo struk memakai published CompanyBranding: response POST/GET invoice menambah
+branding dekoratif terkini, terpisah dari company_snapshot dan tanpa persistence
+ke invoice/ledger. Cetak ulang di tab lama mengambil metadata dari GET bukti,
+bukan hanya shared props saat halaman dibuka. Nama/alamat/footer/nilai tetap
+snapshot. Posisi diatur CompanySettings; cetak browser menunggu gambar selesai
+decode dan tanpa logo jika tidak tersedia. Lihat
+[work item](../../../work-items/receipt-branding/README.md).
+
 Public input route tetap /pos (pos.index). Permission existing
 sales.pos.invoices.create dipakai untuk index/catalog/quote; invoices.post
 tidak memberikan akses create dengan sendirinya. Super-system bypass permission,
